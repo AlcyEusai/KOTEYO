@@ -1,30 +1,32 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-
-import 'package:koteyo/main.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:koteyo/models/post.dart';
+import 'package:koteyo/models/profile.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('Post.fromMap converts database data correctly', () {
+    final post = Post.fromMap({
+      'id': 'post-001',
+      'author_id': 'user-001',
+      'author_name': 'Eusai',
+      'text': 'Bienvenue sur KOTEYO',
+      'created_at': 1795950000000,
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(post.id, 'post-001');
+    expect(post.authorName, 'Eusai');
+    expect(post.text, 'Bienvenue sur KOTEYO');
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('Profile.fromMap converts database data correctly', () {
+    final profile = Profile.fromMap({
+      'id': 'user-001',
+      'display_name': 'Eusai',
+      'handle': '@eusai',
+      'created_at': 1795950000000,
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(profile.id, 'user-001');
+    expect(profile.displayName, 'Eusai');
+    expect(profile.handle, '@eusai');
   });
 }

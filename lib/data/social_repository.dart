@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+﻿import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/post.dart';
@@ -18,7 +18,7 @@ class SocialRepository {
     final id = _uuid.v4();
     await database.db.insert('profiles', {
       'id': id,
-      'display_name': 'Utilisateur OFFLINECORE',
+      'display_name': 'Utilisateur KOTEYO',
       'handle': 'local_${id.substring(0, 8)}',
       'created_at': DateTime.now().millisecondsSinceEpoch,
     });
@@ -49,3 +49,4 @@ class SocialRepository {
     }, conflictAlgorithm: ConflictAlgorithm.abort);
   }
 }
+

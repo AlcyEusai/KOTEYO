@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'data/app_database.dart';
 import 'data/social_repository.dart';
@@ -11,11 +11,11 @@ Future<void> main() async {
   await database.initialize();
   final repository = SocialRepository(database);
   await repository.ensureLocalProfile();
-  runApp(OfflineCoreApp(repository: repository));
+  runApp(KoteyoApp(repository: repository));
 }
 
-class OfflineCoreApp extends StatelessWidget {
-  const OfflineCoreApp({super.key, required this.repository});
+class KoteyoApp extends StatelessWidget {
+  const KoteyoApp({super.key, required this.repository});
 
   final SocialRepository repository;
 
@@ -23,7 +23,7 @@ class OfflineCoreApp extends StatelessWidget {
   Widget build(BuildContext context) {
     const seed = Color(0xFF10B981);
     return MaterialApp(
-      title: 'OFFLINECORE Social',
+      title: 'KOTEYO',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: seed),
@@ -116,7 +116,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'OFFLINECORE',
+          'KOTEYO',
           style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.5),
         ),
         actions: const [
@@ -140,7 +140,7 @@ class _HomePageState extends State<HomePage> {
         onDestinationSelected: (value) => setState(() => _tab = value),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Accueil'),
-          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Découvrir'),
+          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'DÃ©couvrir'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
         ],
       ),
@@ -204,7 +204,7 @@ class _FeedPage extends StatelessWidget {
                   const Row(children: [
                     Icon(Icons.favorite_border, size: 19),
                     SizedBox(width: 6),
-                    Text('J’aime'),
+                    Text('Jâ€™aime'),
                     SizedBox(width: 24),
                     Icon(Icons.mode_comment_outlined, size: 19),
                     SizedBox(width: 6),
@@ -237,9 +237,9 @@ class _DiscoverPage extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.explore, size: 56, color: Colors.grey),
         SizedBox(height: 12),
-        Text('Découvrir', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        Text('DÃ©couvrir', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
         SizedBox(height: 8),
-        Text('La découverte des contenus locaux et du réseau sera ajoutée dans une prochaine version.', textAlign: TextAlign.center),
+        Text('La dÃ©couverte des contenus locaux et du rÃ©seau sera ajoutÃ©e dans une prochaine version.', textAlign: TextAlign.center),
       ]),
     ),
   );
@@ -260,7 +260,8 @@ class _ProfilePage extends StatelessWidget {
       const SizedBox(height: 12),
       Text('$postCount publication(s)'),
       const SizedBox(height: 8),
-      const Chip(label: Text('Identité stockée sur cet appareil')),
+      const Chip(label: Text('IdentitÃ© stockÃ©e sur cet appareil')),
     ]),
   );
 }
+

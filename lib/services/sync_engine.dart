@@ -1,11 +1,12 @@
-import 'package:sqflite/sqflite.dart';
-import '../data/app_database.dart';
+﻿import '../data/app_database.dart';
 
 class SyncEngine {
-  Future<List<Map<String, Object?>>> pendingPosts() async {
-    final Database db = await AppDatabase.instance;
+  SyncEngine(this.database);
 
-    return db.query(
+  final AppDatabase database;
+
+  Future<List<Map<String, Object?>>> pendingPosts() async {
+    return database.db.query(
       'posts',
       where: 'sync_status = ?',
       whereArgs: ['pending'],
@@ -13,10 +14,8 @@ class SyncEngine {
     );
   }
 
-  Future<void> markAsSynced(int postId) async {
-    final Database db = await AppDatabase.instance;
-
-    await db.update(
+  Future<void> markAsSynced(String postId) async {
+    await database.db.update(
       'posts',
       {'sync_status': 'synced'},
       where: 'id = ?',
