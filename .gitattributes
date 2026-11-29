@@ -1,0 +1,30 @@
+# Fins de ligne : LF dans le dépôt, sauf formats Windows qui exigent CRLF.
+* text=auto
+
+*.dart  text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.kt    text eol=lf
+*.kts   text eol=lf
+*.swift text eol=lf
+*.sh    text eol=lf
+*.html  text eol=lf
+
+*.ps1   text eol=crlf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.rc    text eol=crlf
+
+# Binaires : jamais de conversion (les DLL légitimes restent versionnables)
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.ico   binary
+*.dll   binary
+*.jar   binary
+*.ttf   binary
+*.otf   binary
+*.mp4   binary

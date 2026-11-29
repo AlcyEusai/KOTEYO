@@ -46,3 +46,36 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# ---------------------------------------------------------------------------
+# Artefacts générés par Flutter / les IDE (NE PAS versionner)
+# Seuls les artefacts générés sont exclus : les DLL et binaires nécessaires
+# au projet ne sont volontairement PAS ignorés globalement (pas de *.dll ici).
+# ---------------------------------------------------------------------------
+
+# Moteur Flutter téléchargé à chaque build (contient flutter_windows.dll, ~300 Mo)
+/windows/flutter/ephemeral/
+/linux/flutter/ephemeral/
+/macos/Flutter/ephemeral/
+/ios/Flutter/ephemeral/
+
+# Fichiers générés contenant des chemins locaux de la machine du développeur
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/flutter_export_environment.sh
+/android/local.properties
+/android/.gradle/
+/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+/ios/Runner/GeneratedPluginRegistrant.*
+
+# Wrapper Gradle régénéré par `flutter create` / `flutter build`
+/android/gradlew
+/android/gradlew.bat
+/android/gradle/wrapper/gradle-wrapper.jar
+
+# Secrets de signature : ne jamais publier
+key.properties
+*.jks
+*.keystore
+
+# Journaux de vérification locaux (scripts/check.*)
+/check-report*.log

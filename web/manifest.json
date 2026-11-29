@@ -1,11 +1,11 @@
 {
-    "name": "koteyo",
-    "short_name": "koteyo",
+    "name": "KOTEYO",
+    "short_name": "KOTEYO",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "KOTEYO - Connect. Share. Anywhere.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
