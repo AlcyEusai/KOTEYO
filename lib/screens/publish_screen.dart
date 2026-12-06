@@ -1,266 +1,428 @@
-﻿import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:video_player/video_player.dart';
 
-import '../data/social_repository.dart';
-import '../services/media_service.dart';
+import '../app/app_scope.dart';
+import '../core/platform/media_platform.dart';
+import '../core/theme/koteyo_tokens.dart';
+import '../core/utils/format.dart';
+import '../ui/ui.dart';
+import '../widgets/network_required.dart';
+import '../widgets/video_player_widget.dart';
 
+/// Création d'une publication : vidéo, photo ou texte.
 class PublishScreen extends StatefulWidget {
-  const PublishScreen({
-    super.key,
-    required this.repository,
-  });
-
-  final SocialRepository repository;
+  const PublishScreen({super.key});
 
   @override
   State<PublishScreen> createState() => _PublishScreenState();
 }
 
 class _PublishScreenState extends State<PublishScreen> {
-  final _textController = TextEditingController();
+  static const _modeLabels = ['Vidéo', 'Photo', 'Texte'];
+
   final _picker = ImagePicker();
-  final _mediaService = MediaService();
+  final _caption = TextEditingController();
 
-  XFile? _selectedMedia;
+  int _mode = 0;
+  String? _mediaPath;
   String? _mediaType;
-  VideoPlayerController? _videoController;
-
+  final List<String> _tags = [];
+  bool _localOnly = false;
+  bool _localOnlyInitialized = false;
   bool _publishing = false;
+  String? _error;
 
-  Future<void> _pickMedia(String type) async {
-    try {
-      final XFile? file = type == 'image'
-          ? await _picker.pickImage(
-              source: ImageSource.gallery,
-              imageQuality: 90,
-            )
-          : await _picker.pickVideo(
-              source: ImageSource.gallery,
-            );
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
 
-      if (file == null || !mounted) return;
-
-      await _videoController?.dispose();
-      _videoController = null;
-
-      if (type == 'video') {
-        final controller = VideoPlayerController.file(File(file.path));
-        await controller.initialize();
-        await controller.setLooping(true);
-
-        if (!mounted) {
-          await controller.dispose();
-          return;
-        }
-
-        setState(() {
-          _selectedMedia = file;
-          _mediaType = type;
-          _videoController = controller;
-        });
-      } else {
-        setState(() {
-          _selectedMedia = file;
-          _mediaType = type;
-        });
-      }
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Impossible de sélectionner le média : $error')),
-      );
+    if (!_localOnlyInitialized) {
+      _localOnlyInitialized = true;
+      _localOnly = AppScope.read(context).settings.defaultLocalOnly;
     }
-  }
-
-  Future<void> _publish() async {
-    final text = _textController.text.trim();
-
-    if (text.isEmpty && _selectedMedia == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ajoute un texte, une photo ou une vidéo.')),
-      );
-      return;
-    }
-
-    setState(() => _publishing = true);
-
-    try {
-      if (_selectedMedia == null) {
-        await widget.repository.createTextPost(text);
-      } else {
-        final savedPath = await _mediaService.saveMedia(
-          _selectedMedia!.path,
-        );
-
-        await widget.repository.createMediaPost(
-          text: text,
-          mediaPath: savedPath,
-          mediaType: _mediaType!,
-        );
-      }
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Publication enregistrée sur cet appareil.')),
-      );
-
-      Navigator.of(context).pop(true);
-    } catch (error) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur lors de la publication : $error')),
-      );
-    } finally {
-      if (mounted) setState(() => _publishing = false);
-    }
-  }
-
-  Widget _mediaPreview() {
-    if (_selectedMedia == null) return const SizedBox.shrink();
-
-    if (_mediaType == 'image') {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: Image.file(
-          File(_selectedMedia!.path),
-          height: 260,
-          width: double.infinity,
-          fit: BoxFit.cover,
-        ),
-      );
-    }
-
-    final controller = _videoController;
-
-    if (controller == null || !controller.value.isInitialized) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: AspectRatio(
-        aspectRatio: controller.value.aspectRatio,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            VideoPlayer(controller),
-            IconButton.filled(
-              onPressed: () {
-                setState(() {
-                  controller.value.isPlaying
-                      ? controller.pause()
-                      : controller.play();
-                });
-              },
-              icon: Icon(
-                controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _removeMedia() {
-    _videoController?.dispose();
-    setState(() {
-      _videoController = null;
-      _selectedMedia = null;
-      _mediaType = null;
-    });
   }
 
   @override
   void dispose() {
-    _textController.dispose();
-    _videoController?.dispose();
+    _caption.dispose();
     super.dispose();
+  }
+
+  bool get _isTextMode => _mode == 2;
+
+  String get _expectedMediaType => _mode == 0 ? 'video' : 'image';
+
+  bool get _canPublish {
+    if (_publishing) return false;
+    if (_isTextMode) return _caption.text.trim().isNotEmpty;
+    return _mediaPath != null && _mediaType == _expectedMediaType;
+  }
+
+  void _changeMode(int mode) {
+    if (mode == _mode) return;
+
+    setState(() {
+      _mode = mode;
+      _error = null;
+      if (_mediaType != null && (mode == 2 || _mediaType != _expectedMediaType)) {
+        _mediaPath = null;
+        _mediaType = null;
+      }
+    });
+  }
+
+  Future<void> _pickMedia() async {
+    try {
+      final XFile? file = _mode == 0
+          ? await _picker.pickVideo(source: ImageSource.gallery)
+          : await _picker.pickImage(source: ImageSource.gallery, imageQuality: 90);
+
+      if (file == null || !mounted) return;
+
+      setState(() {
+        _mediaPath = file.path;
+        _mediaType = _expectedMediaType;
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'Impossible de choisir ce fichier : $error');
+    }
+  }
+
+  void _removeMedia() {
+    setState(() {
+      _mediaPath = null;
+      _mediaType = null;
+    });
+  }
+
+  Future<void> _addTag() async {
+    final raw = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => const _AddTagDialog(),
+    );
+
+    if (raw == null || !mounted) return;
+
+    final tag = normalizeHashtag(raw);
+    if (tag.isEmpty || _tags.contains(tag)) return;
+
+    setState(() => _tags.add(tag));
+  }
+
+  Future<void> _publish() async {
+    if (!_canPublish) return;
+
+    final app = AppScope.read(context);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    setState(() {
+      _publishing = true;
+      _error = null;
+    });
+
+    try {
+      await app.publish(
+        text: appendMissingHashtags(_caption.text.trim(), _tags),
+        visibility: _localOnly ? 'local_only' : 'everyone',
+        mediaSourcePath: _isTextMode ? null : _mediaPath,
+        mediaType: _isTextMode ? null : _mediaType,
+      );
+
+      navigator.pop();
+      messenger.showSnackBar(const SnackBar(content: Text('Publication enregistrée.')));
+    } on ArgumentError catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = '${error.message}';
+        _publishing = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Publication impossible : $error';
+        _publishing = false;
+      });
+    }
+  }
+
+  Widget _mediaArea() {
+    final path = _mediaPath;
+    final isVideoMode = _mode == 0;
+
+    if (path == null) {
+      return Semantics(
+        button: true,
+        label: isVideoMode ? 'Choisir une vidéo' : 'Choisir une photo',
+        child: InkWell(
+          onTap: _pickMedia,
+          borderRadius: BorderRadius.circular(KoteyoRadius.card),
+          child: Container(
+            height: 220,
+            decoration: BoxDecoration(
+              color: KoteyoColors.surface,
+              borderRadius: BorderRadius.circular(KoteyoRadius.card),
+              border: Border.all(color: KoteyoColors.violetBorder),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  isVideoMode ? Icons.video_call_outlined : Icons.add_photo_alternate_outlined,
+                  size: 44,
+                  color: KoteyoColors.turquoise,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  isVideoMode ? 'Choisir une vidéo' : 'Choisir une photo',
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Depuis la galerie de cet appareil',
+                  style: TextStyle(color: KoteyoColors.textSecondary, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final radius = BorderRadius.circular(KoteyoRadius.card);
+
+    return Stack(
+      children: [
+        if (isVideoMode)
+          KoteyoVideoPlayer(
+            key: ValueKey(path),
+            videoPath: path,
+            autoplay: false,
+            muted: true,
+            borderRadius: radius,
+          )
+        else
+          ClipRRect(
+            borderRadius: radius,
+            child: buildLocalImage(
+              path,
+              width: double.infinity,
+              height: 280,
+              fit: BoxFit.cover,
+              fallback: (context) => const SizedBox(
+                height: 120,
+                child: Center(child: Text('Aperçu indisponible')),
+              ),
+            ),
+          ),
+        Positioned(
+          top: 8,
+          right: 8,
+          child: IconButton.filled(
+            onPressed: _publishing ? null : _removeMedia,
+            tooltip: 'Retirer le média',
+            style: IconButton.styleFrom(backgroundColor: Colors.black54),
+            icon: const Icon(Icons.close, color: Colors.white),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nouvelle publication'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _textController,
-            maxLines: 5,
-            maxLength: 2000,
-            decoration: const InputDecoration(
-              hintText: 'Que veux-tu partager ?',
-              border: OutlineInputBorder(),
-              alignLabelWithHint: true,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _publishing ? null : () => _pickMedia('image'),
-                  icon: const Icon(Icons.photo_outlined),
-                  label: const Text('Photo'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _publishing ? null : () => _pickMedia('video'),
-                  icon: const Icon(Icons.videocam_outlined),
-                  label: const Text('Vidéo'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          if (_selectedMedia != null) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _mediaType == 'image' ? 'Aperçu de la photo' : 'Aperçu de la vidéo',
-                    style: Theme.of(context).textTheme.titleMedium,
+      body: KoteyoBackground(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          onPressed: _publishing ? null : () => Navigator.of(context).pop(),
+                          tooltip: 'Fermer',
+                          icon: const Icon(Icons.close),
+                        ),
+                        const Expanded(
+                          child: Text(
+                            'Créer une publication',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        const SizedBox(width: 48),
+                      ],
+                    ),
                   ),
-                ),
-                IconButton(
-                  onPressed: _publishing ? null : _removeMedia,
-                  tooltip: 'Retirer le média',
-                  icon: const Icon(Icons.close),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 4),
+                    child: UnderlineTabs(
+                      labels: _modeLabels,
+                      selectedIndex: _mode,
+                      onChanged: _changeMode,
+                      fontSize: 15,
+                      spacing: 32,
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (!_isTextMode) ...[
+                            _mediaArea(),
+                            const SizedBox(height: 16),
+                          ],
+                          TextField(
+                            controller: _caption,
+                            minLines: _isTextMode ? 6 : 2,
+                            maxLines: _isTextMode ? 12 : 5,
+                            maxLength: 2000,
+                            onChanged: (_) => setState(() {}),
+                            decoration: koteyoInputDecoration(
+                              hint: _isTextMode
+                                  ? 'Que souhaitez-vous partager ?'
+                                  : 'Ajouter une légende…',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              for (final tag in _tags)
+                                TagChip(
+                                  label: tag,
+                                  onDeleted: () => setState(() => _tags.remove(tag)),
+                                ),
+                              Semantics(
+                                button: true,
+                                label: 'Ajouter un hashtag',
+                                child: InkWell(
+                                  onTap: _addTag,
+                                  borderRadius: BorderRadius.circular(KoteyoRadius.pill),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(7),
+                                    decoration: BoxDecoration(
+                                      color: KoteyoColors.surfaceInput,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: KoteyoColors.border),
+                                    ),
+                                    child: const Icon(Icons.add, size: 18),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          KoteyoCard(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                            child: Column(
+                              children: [
+                                SettingsTile(
+                                  icon: Icons.public,
+                                  title: _localOnly ? 'Cet appareil uniquement' : 'Tout le monde',
+                                  subtitle: _localOnly
+                                      ? 'Cette publication ne sera jamais envoyée.'
+                                      : 'Éligible à la synchronisation future.',
+                                ),
+                                const Divider(),
+                                SettingsSwitchTile(
+                                  icon: Icons.lock_outline,
+                                  title: 'Local uniquement',
+                                  value: _localOnly,
+                                  onChanged: (value) => setState(() => _localOnly = value),
+                                ),
+                                const Divider(),
+                                SettingsTile(
+                                  icon: Icons.groups_outlined,
+                                  title: 'Communauté',
+                                  subtitle: 'Nécessite un service en ligne',
+                                  onTap: () => showNetworkRequiredDialog(
+                                    context,
+                                    message: 'Publier dans une communauté nécessite un '
+                                        'service en ligne.',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              _error!,
+                              style: const TextStyle(color: KoteyoColors.danger),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                    child: GradientButton(
+                      label: 'Publier',
+                      loading: _publishing,
+                      onPressed: _canPublish ? _publish : null,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            _mediaPreview(),
-            const SizedBox(height: 20),
-          ],
-          FilledButton.icon(
-            onPressed: _publishing ? null : _publish,
-            icon: _publishing
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.send),
-            label: Text(_publishing ? 'Publication...' : 'Publier'),
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'Ta publication est enregistrée localement. '
-            'La synchronisation avec d’autres appareils sera ajoutée ultérieurement.',
-            textAlign: TextAlign.center,
-          ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// Boîte de dialogue de saisie d'un hashtag (possède et libère son contrôleur).
+class _AddTagDialog extends StatefulWidget {
+  const _AddTagDialog();
+
+  @override
+  State<_AddTagDialog> createState() => _AddTagDialogState();
+}
+
+class _AddTagDialogState extends State<_AddTagDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Ajouter un hashtag'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: 30,
+        decoration: koteyoInputDecoration(hint: 'voyage'),
+        onSubmitted: (value) => Navigator.of(context).pop(value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Annuler'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('Ajouter'),
+        ),
+      ],
     );
   }
 }

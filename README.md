@@ -10,19 +10,25 @@ La maquette officielle est la référence visuelle : [`docs/design/maquette-kote
 
 ## État réel du projet
 
-Le projet est en cours de refonte (voir [`docs/ROADMAP.md`](docs/ROADMAP.md)).
-Cette section ne liste que ce qui est **implémenté**. Rien n'est annoncé comme
-opérationnel s'il n'a pas été implémenté et testé.
+Cette section ne liste que ce qui est **implémenté dans le code**. Rien n'est annoncé
+comme opérationnel s'il n'a pas été implémenté et testé.
+`flutter analyze` / `flutter test` doivent être exécutés sur votre machine
+(`scripts/check.*`) : ils n'ont pas pu l'être dans l'environnement de développement
+de ce lot (voir `docs/ROADMAP.md`).
 
 | Fonctionnalité | État |
 |---|---|
-| Profil local (créé au premier lancement, SQLite) | Implémenté |
-| Publications texte, photo, vidéo (stockage local) | Implémenté |
-| Fil d'actualité, recherche locale dans les publications | Implémenté (interface à refondre selon la maquette) |
-| Statut de synchronisation `pending` / `synced` sur les publications | Champ présent ; **aucune synchronisation réseau** |
-| Likes, commentaires, favoris, paramètres | Non implémenté (boutons décoratifs) |
-| Fil vidéo vertical, messages, communautés, abonnements | Non implémenté |
-| Synchronisation réseau | Non implémentée (aucun backend) |
+| Profil local (nom, pseudo, bio, avatar), modification | Implémenté (stockage SQLite) |
+| Publications texte, photo, vidéo ; hashtags ; « Local uniquement » | Implémenté |
+| Fil vidéo vertical (mobile) et fil de cartes (bureau) | Implémenté |
+| Likes, favoris, commentaires (locaux), copie du texte, suppression | Implémenté |
+| Recherche locale, tendances calculées sur les hashtags locaux | Implémenté |
+| Paramètres : confidentialité, lecture vidéo, stockage, réseau, à propos | Implémenté |
+| Mode hors ligne | Natif : tout fonctionne sans réseau ; l'état réseau est affiché |
+| Synchronisation différée | **File d'attente locale (`outbox`) + moteur testé avec un faux transport. Aucun serveur : rien n'est envoyé.** |
+| Messages, groupes, communautés, abonnements | **Tables, dépôts et écrans prêts ; non fonctionnels sans service en ligne** (états explicites dans l'interface) |
+| Notifications | Préférences enregistrées uniquement ; aucune notification émise |
+| Web | Architecture préparée ; stockage non branché (`docs/WEB.md`) |
 
 ## Prérequis
 
@@ -51,13 +57,18 @@ Exécute `flutter pub get`, `flutter analyze` et `flutter test`, et écrit
 
 ```
 lib/
-  main.dart        point d'entrée, thème, navigation (à découper : LOT 2)
-  data/            SQLite (app_database.dart, social_repository.dart)
-  models/          Post, Profile
-  services/        media_service.dart, sync_engine.dart
-  screens/         publish_screen.dart (les autres fichiers sont des squelettes vides)
-  widgets/         post_card.dart, video_player_widget.dart
-test/              tests unitaires des modèles
+  main.dart        point d'entrée (initialisation uniquement)
+  app/             AppServices, AppController (état), AppScope, KoteyoApp
+  core/            thème et jetons (maquette), utilitaires, couche plateforme (dart:io isolé)
+  data/            SQLite v3 + repositories (social, likes, commentaires, abonnements,
+                   paramètres, messages, communautés, outbox)
+  models/          Post, Profile, Comment, Conversation/Message, Community, OutboxItem, AppSettings
+  services/        médias, réseau, lecture vidéo, moteur de synchronisation (SyncTransport)
+  ui/              système de composants KOTEYO réutilisables
+  screens/         onboarding, shell, accueil, fil vertical, créer, découvrir, messages,
+                   communautés, profil, paramètres
+  widgets/         lecteur vidéo, carte de publication, commentaires
+test/              tests unitaires, base SQLite en mémoire, widgets, responsive
 docs/              diagnostic, feuille de route, maquette
 scripts/           setup et vérification
 ```

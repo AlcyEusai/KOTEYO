@@ -1,42 +1,29 @@
-import 'dart:io';
+import '../core/platform/media_platform.dart';
 
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:uuid/uuid.dart';
-
+/// Stockage des médias de l'application (copie locale, suppression, taille).
+/// Les détails dépendant de la plateforme sont dans `core/platform`.
 class MediaService {
-  static const _uuid = Uuid();
+  const MediaService();
 
-  Future<String> saveMedia(String sourcePath) async {
-    final source = File(sourcePath);
+  /// Copie le média choisi dans le stockage de l'application.
+  Future<String> saveMedia(String sourcePath) => persistMediaFile(sourcePath);
 
-    if (!await source.exists()) {
-      throw FileSystemException('Fichier multimédia introuvable', sourcePath);
+  Future<void> deleteMedia(String mediaPath) => deleteMediaFile(mediaPath);
+
+  /// Supprime plusieurs médias. Retourne le nombre d'échecs.
+  Future<int> deleteMany(Iterable<String> mediaPaths) async {
+    var failures = 0;
+
+    for (final path in mediaPaths) {
+      try {
+        await deleteMediaFile(path);
+      } catch (_) {
+        failures++;
+      }
     }
 
-    final directory = await getApplicationSupportDirectory();
-
-    final mediaDirectory = Directory(p.join(directory.path, 'media'));
-
-    if (!await mediaDirectory.exists()) {
-      await mediaDirectory.create(recursive: true);
-    }
-
-    final extension = p.extension(sourcePath);
-    final filename = '${_uuid.v4()}$extension';
-
-    final destination = p.join(mediaDirectory.path, filename);
-
-    final file = await source.copy(destination);
-
-    return file.path;
+    return failures;
   }
 
-  Future<void> deleteMedia(String mediaPath) async {
-    final file = File(mediaPath);
-
-    if (await file.exists()) {
-      await file.delete();
-    }
-  }
+  Future<int> storageBytes() => mediaStorageBytes();
 }

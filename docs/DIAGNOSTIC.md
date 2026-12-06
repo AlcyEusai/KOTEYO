@@ -17,15 +17,15 @@ recherche locale, lecture vidéo, états vides, bandeau hors ligne, mise en page
 `screens/` (home, video_feed, search, chat, profile, settings), `data/` (like, comment, follow),
 `models/` (comment, message, notification), `services/` (network, video), `widgets/comment_sheet.dart`.
 
-## Problèmes connus (traités dans les lots indiqués)
-| # | Problème | Lot |
+## Problèmes connus et traitement
+| # | Problème | Traitement |
 |---|---|---|
-| 1 | Un `VideoPlayerController` par carte, sans pool ni pause au défilement ; `KoteyoVideoPlayer` en doublon inutilisé | 4 |
-| 2 | Fichier média copié avant l'insertion en base : orphelin si l'insertion échoue | 3 |
-| 3 | Affichage `@@handle` si le handle contient déjà `@` | 4 |
-| 4 | `main.dart` monolithique (~28 Ko) | 2 |
-| 5 | Données et boutons sociaux décoratifs (likes, commentaires, partage) | 3-4 |
-| 6 | Thème clair vert au lieu du thème sombre violet/turquoise de la maquette | 1 |
+| 1 | Un `VideoPlayerController` par carte, sans pause ; `KoteyoVideoPlayer` en doublon | Corrigé : un seul lecteur qui possède et libère son contrôleur, lecture paresseuse, une seule vidéo à la fois |
+| 2 | Média copié avant l'insertion : orphelin si l'insertion échoue | Corrigé : nettoyage dans `AppController.publish` (testé) |
+| 3 | Affichage `@@handle` | Corrigé : `Profile.displayHandle` (testé) |
+| 4 | `main.dart` monolithique | Corrigé : découpage `app/`, `screens/`, `ui/`, `widgets/` |
+| 5 | Boutons sociaux décoratifs | Corrigé : likes, favoris, commentaires, copie réels (locaux) |
+| 6 | Thème clair vert | Corrigé : thème sombre violet/turquoise issu de la maquette |
 
 ## Corrigé au LOT 0
 Aucun dépôt Git, DLL du moteur Windows (~300 Mo) dans l'archive, BOM UTF-8 et fins de ligne
