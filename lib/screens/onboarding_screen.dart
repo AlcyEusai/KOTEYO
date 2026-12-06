@@ -29,7 +29,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     try {
       await app.completeOnboarding();
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text('Démarrage impossible : $error')));
+      messenger.showSnackBar(
+        SnackBar(content: Text('Démarrage impossible : $error')),
+      );
       if (mounted) setState(() => _starting = false);
     }
   }
@@ -37,7 +39,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _createProfile() {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => const KoteyoPage(child: EditProfileScreen(isSetup: true)),
+        builder: (_) =>
+            const KoteyoPage(child: EditProfileScreen(isSetup: true)),
       ),
     );
   }
@@ -85,7 +88,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       label: 'Se connecter',
                       onPressed: () => showNetworkRequiredDialog(
                         context,
-                        message: 'La connexion à un compte en ligne nécessite un '
+                        message:
+                            'La connexion à un compte en ligne nécessite un '
                             'service en ligne.',
                       ),
                     ),

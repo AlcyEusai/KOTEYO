@@ -65,8 +65,14 @@ void main() {
     });
 
     test('updateProfile refuse les valeurs invalides', () async {
-      expect(() => repository.updateProfile(displayName: ' '), throwsArgumentError);
-      expect(() => repository.updateProfile(handle: 'a b'), throwsArgumentError);
+      expect(
+        () => repository.updateProfile(displayName: ' '),
+        throwsArgumentError,
+      );
+      expect(
+        () => repository.updateProfile(handle: 'a b'),
+        throwsArgumentError,
+      );
       expect(
         () => repository.updateProfile(bio: 'x' * 161),
         throwsArgumentError,
@@ -81,7 +87,10 @@ void main() {
         'created_at': 1,
       });
 
-      expect(() => repository.updateProfile(handle: 'pris'), throwsArgumentError);
+      expect(
+        () => repository.updateProfile(handle: 'pris'),
+        throwsArgumentError,
+      );
     });
 
     test('avatar : définir puis effacer', () async {
@@ -94,20 +103,23 @@ void main() {
   });
 
   group('publications', () {
-    test('texte : créée, en attente de synchronisation, dans la file', () async {
-      final id = await repository.createTextPost('  Bienvenue  ');
+    test(
+      'texte : créée, en attente de synchronisation, dans la file',
+      () async {
+        final id = await repository.createTextPost('  Bienvenue  ');
 
-      final post = (await repository.getPosts()).single;
-      expect(post.id, id);
-      expect(post.text, 'Bienvenue');
-      expect(post.mediaType, 'text');
-      expect(post.syncStatus, 'pending');
-      expect(post.visibility, 'everyone');
+        final post = (await repository.getPosts()).single;
+        expect(post.id, id);
+        expect(post.text, 'Bienvenue');
+        expect(post.mediaType, 'text');
+        expect(post.syncStatus, 'pending');
+        expect(post.visibility, 'everyone');
 
-      final queued = await outbox.pending();
-      expect(queued.single.entityId, id);
-      expect(queued.single.operation, 'create');
-    });
+        final queued = await outbox.pending();
+        expect(queued.single.entityId, id);
+        expect(queued.single.operation, 'create');
+      },
+    );
 
     test('« local uniquement » n’entre jamais dans la file', () async {
       final id = await repository.createTextPost(
@@ -141,10 +153,7 @@ void main() {
 
     test('validations', () async {
       expect(() => repository.createTextPost('   '), throwsArgumentError);
-      expect(
-        () => repository.createTextPost('x' * 2001),
-        throwsArgumentError,
-      );
+      expect(() => repository.createTextPost('x' * 2001), throwsArgumentError);
       expect(
         () => repository.createTextPost('ok', visibility: 'amis'),
         throwsArgumentError,
@@ -183,7 +192,10 @@ void main() {
       final profile = (await repository.getLocalProfile())!;
 
       expect(await likes.toggleLike(postId: id, userId: profile.id), isTrue);
-      expect(await likes.toggleFavorite(postId: id, userId: profile.id), isTrue);
+      expect(
+        await likes.toggleFavorite(postId: id, userId: profile.id),
+        isTrue,
+      );
 
       var post = (await repository.getPosts()).single;
       expect(post.likeCount, 1);
@@ -198,39 +210,42 @@ void main() {
       expect(post.favoritedByMe, isTrue);
     });
 
-    test('commentaires : ajout, compteur, suppression par l’auteur seulement',
-        () async {
-      final id = await repository.createTextPost('Discussion');
-      final profile = (await repository.getLocalProfile())!;
+    test(
+      'commentaires : ajout, compteur, suppression par l’auteur seulement',
+      () async {
+        final id = await repository.createTextPost('Discussion');
+        final profile = (await repository.getLocalProfile())!;
 
-      final comment = await comments.add(
-        postId: id,
-        authorId: profile.id,
-        authorName: profile.displayName,
-        text: '  Super !  ',
-      );
-      expect(comment.text, 'Super !');
+        final comment = await comments.add(
+          postId: id,
+          authorId: profile.id,
+          authorName: profile.displayName,
+          text: '  Super !  ',
+        );
+        expect(comment.text, 'Super !');
 
-      var post = (await repository.getPosts()).single;
-      expect(post.commentCount, 1);
+        var post = (await repository.getPosts()).single;
+        expect(post.commentCount, 1);
 
-      expect(
-        await comments.delete(commentId: comment.id, authorId: 'intrus'),
-        isFalse,
-      );
-      expect(
-        await comments.delete(commentId: comment.id, authorId: profile.id),
-        isTrue,
-      );
+        expect(
+          await comments.delete(commentId: comment.id, authorId: 'intrus'),
+          isFalse,
+        );
+        expect(
+          await comments.delete(commentId: comment.id, authorId: profile.id),
+          isTrue,
+        );
 
-      post = (await repository.getPosts()).single;
-      expect(post.commentCount, 0);
-    });
+        post = (await repository.getPosts()).single;
+        expect(post.commentCount, 0);
+      },
+    );
 
     test('commentaire vide ou trop long refusé', () async {
       final id = await repository.createTextPost('x');
       expect(
-        () => comments.add(postId: id, authorId: 'u', authorName: 'U', text: ' '),
+        () =>
+            comments.add(postId: id, authorId: 'u', authorName: 'U', text: ' '),
         throwsArgumentError,
       );
       expect(
@@ -272,8 +287,7 @@ void main() {
       expect(await outbox.count(), 0);
     });
 
-    test('deletePost d’une publication déjà synchronisée met une suppression en file',
-        () async {
+    test('deletePost d’une publication déjà synchronisée met une suppression en file', () async {
       final id = await repository.createTextPost('Synchronisée');
       await database.db.update(
         'posts',
@@ -294,23 +308,25 @@ void main() {
       expect(await repository.deletePost('inconnu'), isNull);
     });
 
-    test('deleteAllContent vide le contenu mais garde profil et paramètres',
-        () async {
-      await repository.createMediaPost(
-        text: 'a',
-        mediaPath: '/media/a.jpg',
-        mediaType: 'image',
-      );
-      await repository.createTextPost('b');
-      await database.db.insert('settings', {'name': 'k', 'value': '1'});
+    test(
+      'deleteAllContent vide le contenu mais garde profil et paramètres',
+      () async {
+        await repository.createMediaPost(
+          text: 'a',
+          mediaPath: '/media/a.jpg',
+          mediaType: 'image',
+        );
+        await repository.createTextPost('b');
+        await database.db.insert('settings', {'name': 'k', 'value': '1'});
 
-      final paths = await repository.deleteAllContent();
+        final paths = await repository.deleteAllContent();
 
-      expect(paths, ['/media/a.jpg']);
-      expect(await repository.getPosts(), isEmpty);
-      expect(await outbox.count(), 0);
-      expect(await repository.getLocalProfile(), isNotNull);
-      expect(await database.db.query('settings'), hasLength(1));
-    });
+        expect(paths, ['/media/a.jpg']);
+        expect(await repository.getPosts(), isEmpty);
+        expect(await outbox.count(), 0);
+        expect(await repository.getLocalProfile(), isNotNull);
+        expect(await database.db.query('settings'), hasLength(1));
+      },
+    );
   });
 }

@@ -64,7 +64,8 @@ class _PublishScreenState extends State<PublishScreen> {
     setState(() {
       _mode = mode;
       _error = null;
-      if (_mediaType != null && (mode == 2 || _mediaType != _expectedMediaType)) {
+      if (_mediaType != null &&
+          (mode == 2 || _mediaType != _expectedMediaType)) {
         _mediaPath = null;
         _mediaType = null;
       }
@@ -75,7 +76,10 @@ class _PublishScreenState extends State<PublishScreen> {
     try {
       final XFile? file = _mode == 0
           ? await _picker.pickVideo(source: ImageSource.gallery)
-          : await _picker.pickImage(source: ImageSource.gallery, imageQuality: 90);
+          : await _picker.pickImage(
+              source: ImageSource.gallery,
+              imageQuality: 90,
+            );
 
       if (file == null || !mounted) return;
 
@@ -132,7 +136,9 @@ class _PublishScreenState extends State<PublishScreen> {
       );
 
       navigator.pop();
-      messenger.showSnackBar(const SnackBar(content: Text('Publication enregistrée.')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Publication enregistrée.')),
+      );
     } on ArgumentError catch (error) {
       if (!mounted) return;
       setState(() {
@@ -170,19 +176,27 @@ class _PublishScreenState extends State<PublishScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  isVideoMode ? Icons.video_call_outlined : Icons.add_photo_alternate_outlined,
+                  isVideoMode
+                      ? Icons.video_call_outlined
+                      : Icons.add_photo_alternate_outlined,
                   size: 44,
                   color: KoteyoColors.turquoise,
                 ),
                 const SizedBox(height: 10),
                 Text(
                   isVideoMode ? 'Choisir une vidéo' : 'Choisir une photo',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
                   'Depuis la galerie de cet appareil',
-                  style: TextStyle(color: KoteyoColors.textSecondary, fontSize: 13),
+                  style: TextStyle(
+                    color: KoteyoColors.textSecondary,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -246,7 +260,9 @@ class _PublishScreenState extends State<PublishScreen> {
                     child: Row(
                       children: [
                         IconButton(
-                          onPressed: _publishing ? null : () => Navigator.of(context).pop(),
+                          onPressed: _publishing
+                              ? null
+                              : () => Navigator.of(context).pop(),
                           tooltip: 'Fermer',
                           icon: const Icon(Icons.close),
                         ),
@@ -254,7 +270,10 @@ class _PublishScreenState extends State<PublishScreen> {
                           child: Text(
                             'Créer une publication',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 48),
@@ -302,20 +321,25 @@ class _PublishScreenState extends State<PublishScreen> {
                               for (final tag in _tags)
                                 TagChip(
                                   label: tag,
-                                  onDeleted: () => setState(() => _tags.remove(tag)),
+                                  onDeleted: () =>
+                                      setState(() => _tags.remove(tag)),
                                 ),
                               Semantics(
                                 button: true,
                                 label: 'Ajouter un hashtag',
                                 child: InkWell(
                                   onTap: _addTag,
-                                  borderRadius: BorderRadius.circular(KoteyoRadius.pill),
+                                  borderRadius: BorderRadius.circular(
+                                    KoteyoRadius.pill,
+                                  ),
                                   child: Container(
                                     padding: const EdgeInsets.all(7),
                                     decoration: BoxDecoration(
                                       color: KoteyoColors.surfaceInput,
                                       shape: BoxShape.circle,
-                                      border: Border.all(color: KoteyoColors.border),
+                                      border: Border.all(
+                                        color: KoteyoColors.border,
+                                      ),
                                     ),
                                     child: const Icon(Icons.add, size: 18),
                                   ),
@@ -325,12 +349,17 @@ class _PublishScreenState extends State<PublishScreen> {
                           ),
                           const SizedBox(height: 16),
                           KoteyoCard(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 4,
+                            ),
                             child: Column(
                               children: [
                                 SettingsTile(
                                   icon: Icons.public,
-                                  title: _localOnly ? 'Cet appareil uniquement' : 'Tout le monde',
+                                  title: _localOnly
+                                      ? 'Cet appareil uniquement'
+                                      : 'Tout le monde',
                                   subtitle: _localOnly
                                       ? 'Cette publication ne sera jamais envoyée.'
                                       : 'Éligible à la synchronisation future.',
@@ -340,7 +369,8 @@ class _PublishScreenState extends State<PublishScreen> {
                                   icon: Icons.lock_outline,
                                   title: 'Local uniquement',
                                   value: _localOnly,
-                                  onChanged: (value) => setState(() => _localOnly = value),
+                                  onChanged: (value) =>
+                                      setState(() => _localOnly = value),
                                 ),
                                 const Divider(),
                                 SettingsTile(
@@ -349,7 +379,8 @@ class _PublishScreenState extends State<PublishScreen> {
                                   subtitle: 'Nécessite un service en ligne',
                                   onTap: () => showNetworkRequiredDialog(
                                     context,
-                                    message: 'Publier dans une communauté nécessite un '
+                                    message:
+                                        'Publier dans une communauté nécessite un '
                                         'service en ligne.',
                                   ),
                                 ),
@@ -360,7 +391,9 @@ class _PublishScreenState extends State<PublishScreen> {
                             const SizedBox(height: 12),
                             Text(
                               _error!,
-                              style: const TextStyle(color: KoteyoColors.danger),
+                              style: const TextStyle(
+                                color: KoteyoColors.danger,
+                              ),
                             ),
                           ],
                         ],

@@ -64,7 +64,8 @@ class _CommunitiesScreenState extends State<CommunitiesScreen> {
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: InfoBanner(
-            message: 'Les communautés nécessitent un service en ligne. Cette version '
+            message:
+                'Les communautés nécessitent un service en ligne. Cette version '
                 'de KOTEYO ne peut ni en découvrir ni en partager.',
           ),
         ),
@@ -75,14 +76,19 @@ class _CommunitiesScreenState extends State<CommunitiesScreen> {
                   title: _tab == 0
                       ? 'Aucune communauté à découvrir'
                       : 'Aucune communauté rejointe',
-                  message: 'Les communautés apparaîtront ici quand le réseau '
+                  message:
+                      'Les communautés apparaîtront ici quand le réseau '
                       'sera disponible.',
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   itemCount: items.length,
                   separatorBuilder: (context, index) => const Divider(),
-                  itemBuilder: (context, index) => _CommunityTile(community: items[index]),
+                  itemBuilder: (context, index) =>
+                      _CommunityTile(community: items[index]),
                 ),
         ),
       ],
@@ -119,7 +125,8 @@ class _CommunityTile extends StatelessWidget {
               height: 36,
               onPressed: () => showNetworkRequiredDialog(
                 context,
-                message: 'Rejoindre une communauté nécessite un service en ligne.',
+                message:
+                    'Rejoindre une communauté nécessite un service en ligne.',
               ),
             ),
     );

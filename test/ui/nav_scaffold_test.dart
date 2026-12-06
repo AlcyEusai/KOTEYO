@@ -71,8 +71,9 @@ Future<void> pumpScaffold(
 }
 
 void main() {
-  testWidgets('mobile (390 px) : barre basse, pas de barre latérale',
-      (tester) async {
+  testWidgets('mobile (390 px) : barre basse, pas de barre latérale', (
+    tester,
+  ) async {
     await pumpScaffold(tester, logicalSize: const Size(390, 844));
 
     expect(find.byType(KoteyoBottomNav), findsOneWidget);
@@ -80,8 +81,9 @@ void main() {
     expect(find.text('Contenu'), findsOneWidget);
   });
 
-  testWidgets('bureau (1280 px) : barre latérale, pas de barre basse',
-      (tester) async {
+  testWidgets('bureau (1280 px) : barre latérale, pas de barre basse', (
+    tester,
+  ) async {
     await pumpScaffold(tester, logicalSize: const Size(1280, 800));
 
     expect(find.byType(KoteyoSideNav), findsOneWidget);

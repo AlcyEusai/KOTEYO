@@ -84,17 +84,19 @@ void main() {
     expect(await db.getVersion(), AppDatabase.databaseVersion);
   });
 
-  test('migration v1 -> v3 ajoute les colonnes média puis le schéma v3', () async {
-    final dir = createTempDir();
-    addTearDown(() => deleteTempDir(dir));
-    final path = '${dir.path}/koteyo.db';
+  test(
+    'migration v1 -> v3 ajoute les colonnes média puis le schéma v3',
+    () async {
+      final dir = createTempDir();
+      addTearDown(() => deleteTempDir(dir));
+      final path = '${dir.path}/koteyo.db';
 
-    final v1 = await databaseFactory.openDatabase(
-      path,
-      options: OpenDatabaseOptions(
-        version: 1,
-        onCreate: (db, version) async {
-          await db.execute('''
+      final v1 = await databaseFactory.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 1,
+          onCreate: (db, version) async {
+            await db.execute('''
             CREATE TABLE profiles (
               id TEXT PRIMARY KEY,
               display_name TEXT NOT NULL,
@@ -102,7 +104,7 @@ void main() {
               created_at INTEGER NOT NULL
             )
           ''');
-          await db.execute('''
+            await db.execute('''
             CREATE TABLE posts (
               id TEXT PRIMARY KEY,
               author_id TEXT NOT NULL,
@@ -112,51 +114,53 @@ void main() {
               sync_status TEXT NOT NULL DEFAULT 'pending'
             )
           ''');
-        },
-      ),
-    );
-    await v1.insert('posts', {
-      'id': 'old',
-      'author_id': 'u',
-      'author_name': 'U',
-      'text': 'Ancienne publication',
-      'created_at': 10,
-    });
-    await v1.close();
+          },
+        ),
+      );
+      await v1.insert('posts', {
+        'id': 'old',
+        'author_id': 'u',
+        'author_name': 'U',
+        'text': 'Ancienne publication',
+        'created_at': 10,
+      });
+      await v1.close();
 
-    final db = await AppDatabase.openAt(path);
-    addTearDown(db.close);
+      final db = await AppDatabase.openAt(path);
+      addTearDown(db.close);
 
-    final rows = await db.query('posts');
-    expect(rows.single['text'], 'Ancienne publication');
-    expect(rows.single['media_type'], 'text');
-    expect(rows.single['visibility'], 'everyone');
-  });
+      final rows = await db.query('posts');
+      expect(rows.single['text'], 'Ancienne publication');
+      expect(rows.single['media_type'], 'text');
+      expect(rows.single['visibility'], 'everyone');
+    },
+  );
 
-  test('une base neuve et une base migrée ont exactement le même schéma',
-      () async {
-    final dir = createTempDir();
-    addTearDown(() => deleteTempDir(dir));
+  test(
+    'une base neuve et une base migrée ont exactement le même schéma',
+    () async {
+      final dir = createTempDir();
+      addTearDown(() => deleteTempDir(dir));
 
-    final fresh = await AppDatabase.openAt('${dir.path}/fresh.db');
-    addTearDown(fresh.close);
+      final fresh = await AppDatabase.openAt('${dir.path}/fresh.db');
+      addTearDown(fresh.close);
 
-    final legacy = await databaseFactory.openDatabase(
-      '${dir.path}/legacy.db',
-      options: OpenDatabaseOptions(
-        version: 2,
-        onCreate: (db, version) => AppDatabase.createSchemaV2(db),
-      ),
-    );
-    await legacy.close();
-    final migrated = await AppDatabase.openAt('${dir.path}/legacy.db');
-    addTearDown(migrated.close);
+      final legacy = await databaseFactory.openDatabase(
+        '${dir.path}/legacy.db',
+        options: OpenDatabaseOptions(
+          version: 2,
+          onCreate: (db, version) => AppDatabase.createSchemaV2(db),
+        ),
+      );
+      await legacy.close();
+      final migrated = await AppDatabase.openAt('${dir.path}/legacy.db');
+      addTearDown(migrated.close);
 
-    expect(await schemaSignature(migrated), await schemaSignature(fresh));
-  });
+      expect(await schemaSignature(migrated), await schemaSignature(fresh));
+    },
+  );
 
-  test('les clés étrangères sont actives (like sur publication inexistante refusé)',
-      () async {
+  test('les clés étrangères sont actives (like sur publication inexistante refusé)', () async {
     final database = await openMemoryDatabase();
     addTearDown(database.close);
 

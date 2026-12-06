@@ -9,23 +9,25 @@ class FollowRepository {
 
   final AppDatabase database;
 
-  Future<void> follow({required String followerId, required String followeeId}) async {
+  Future<void> follow({
+    required String followerId,
+    required String followeeId,
+  }) async {
     if (followerId == followeeId) {
       throw ArgumentError('Impossible de s’abonner à soi-même.');
     }
 
-    await database.db.insert(
-      'follows',
-      {
-        'follower_id': followerId,
-        'followee_id': followeeId,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      conflictAlgorithm: ConflictAlgorithm.ignore,
-    );
+    await database.db.insert('follows', {
+      'follower_id': followerId,
+      'followee_id': followeeId,
+      'created_at': DateTime.now().millisecondsSinceEpoch,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
-  Future<void> unfollow({required String followerId, required String followeeId}) async {
+  Future<void> unfollow({
+    required String followerId,
+    required String followeeId,
+  }) async {
     await database.db.delete(
       'follows',
       where: 'follower_id = ? AND followee_id = ?',
@@ -33,7 +35,10 @@ class FollowRepository {
     );
   }
 
-  Future<bool> isFollowing({required String followerId, required String followeeId}) async {
+  Future<bool> isFollowing({
+    required String followerId,
+    required String followeeId,
+  }) async {
     final rows = await database.db.query(
       'follows',
       where: 'follower_id = ? AND followee_id = ?',

@@ -54,7 +54,9 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
   @override
   void initState() {
     super.initState();
-    VideoPlaybackCoordinator.instance.current.addListener(_onCoordinatorChanged);
+    VideoPlaybackCoordinator.instance.current.addListener(
+      _onCoordinatorChanged,
+    );
     if (_shouldLoad) {
       _initialize();
     }
@@ -158,8 +160,9 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
 
   @override
   void dispose() {
-    VideoPlaybackCoordinator.instance.current
-        .removeListener(_onCoordinatorChanged);
+    VideoPlaybackCoordinator.instance.current.removeListener(
+      _onCoordinatorChanged,
+    );
     VideoPlaybackCoordinator.instance.release(_owner);
     _controller?.dispose();
     _controller = null;
@@ -193,7 +196,11 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
         shape: BoxShape.circle,
         color: Color(0x99000000),
       ),
-      child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40),
+      child: const Icon(
+        Icons.play_arrow_rounded,
+        color: Colors.white,
+        size: 40,
+      ),
     );
   }
 
@@ -267,17 +274,16 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
         return _frame(
           Semantics(
             button: true,
-            label: value.isPlaying ? 'Mettre la vidéo en pause' : 'Lire la vidéo',
+            label: value.isPlaying
+                ? 'Mettre la vidéo en pause'
+                : 'Lire la vidéo',
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _onTap,
               child: Stack(
                 alignment: Alignment.center,
                 fit: widget.cover ? StackFit.expand : StackFit.loose,
-                children: [
-                  surface,
-                  if (!value.isPlaying) _playBadge(),
-                ],
+                children: [surface, if (!value.isPlaying) _playBadge()],
               ),
             ),
           ),

@@ -61,7 +61,10 @@ class CommunityRepository {
     );
   }
 
-  Future<void> leave({required String communityId, required String userId}) async {
+  Future<void> leave({
+    required String communityId,
+    required String userId,
+  }) async {
     await database.db.transaction((txn) async {
       await txn.delete(
         'community_members',

@@ -66,13 +66,19 @@ class FeedPostPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final isMine = post.authorId == app.profile?.id;
-    final authorLabel = isMine ? (app.profile?.displayHandle ?? post.authorName) : post.authorName;
+    final authorLabel = isMine
+        ? (app.profile?.displayHandle ?? post.authorName)
+        : post.authorName;
     final showCaption = post.hasMedia && post.text.isNotEmpty;
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        _background(context, app.settings.autoplayVideos, app.settings.muteVideos),
+        _background(
+          context,
+          app.settings.autoplayVideos,
+          app.settings.muteVideos,
+        ),
         const Positioned(
           left: 0,
           right: 0,
@@ -108,7 +114,11 @@ class FeedPostPage extends StatelessWidget {
                   ),
                   if (post.isLocalOnly) ...[
                     const SizedBox(width: 8),
-                    const Icon(Icons.lock_outline, size: 15, color: Colors.white70),
+                    const Icon(
+                      Icons.lock_outline,
+                      size: 15,
+                      color: Colors.white70,
+                    ),
                   ],
                 ],
               ),
@@ -165,10 +175,15 @@ class FeedPostPage extends StatelessWidget {
                 onTap: () => showCommentSheet(context, post),
               ),
               ActionRailButton(
-                icon: post.favoritedByMe ? Icons.bookmark : Icons.bookmark_border,
-                color: post.favoritedByMe ? KoteyoColors.turquoise : Colors.white,
-                semanticLabel:
-                    post.favoritedByMe ? 'Retirer des favoris' : 'Ajouter aux favoris',
+                icon: post.favoritedByMe
+                    ? Icons.bookmark
+                    : Icons.bookmark_border,
+                color: post.favoritedByMe
+                    ? KoteyoColors.turquoise
+                    : Colors.white,
+                semanticLabel: post.favoritedByMe
+                    ? 'Retirer des favoris'
+                    : 'Ajouter aux favoris',
                 onTap: () => app.toggleFavorite(post),
               ),
               ActionRailButton(

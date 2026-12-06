@@ -44,7 +44,9 @@ Future<void> copyPostText(BuildContext context, Post post) async {
 
   if (text.isEmpty) {
     messenger.showSnackBar(
-      const SnackBar(content: Text('Cette publication n’a pas de texte à copier.')),
+      const SnackBar(
+        content: Text('Cette publication n’a pas de texte à copier.'),
+      ),
     );
     return;
   }
@@ -86,9 +88,13 @@ Future<void> confirmDeletePost(BuildContext context, Post post) async {
 
   try {
     await app.deletePost(post);
-    messenger.showSnackBar(const SnackBar(content: Text('Publication supprimée.')));
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Publication supprimée.')),
+    );
   } catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text('Suppression impossible : $error')));
+    messenger.showSnackBar(
+      SnackBar(content: Text('Suppression impossible : $error')),
+    );
   }
 }
 
@@ -195,7 +201,10 @@ class PostCardView extends StatelessWidget {
               ),
               PopupMenuButton<_PostMenuAction>(
                 tooltip: 'Plus d’options',
-                icon: const Icon(Icons.more_horiz, color: KoteyoColors.textSecondary),
+                icon: const Icon(
+                  Icons.more_horiz,
+                  color: KoteyoColors.textSecondary,
+                ),
                 onSelected: (action) {
                   switch (action) {
                     case _PostMenuAction.copy:
@@ -228,16 +237,15 @@ class PostCardView extends StatelessWidget {
               style: const TextStyle(fontSize: 15.5, height: 1.4),
             ),
           ],
-          if (post.hasMedia) ...[
-            const SizedBox(height: 12),
-            _media(),
-          ],
+          if (post.hasMedia) ...[const SizedBox(height: 12), _media()],
           const SizedBox(height: 12),
           Row(
             children: [
               PostActionButton(
                 icon: post.likedByMe ? Icons.favorite : Icons.favorite_border,
-                color: post.likedByMe ? KoteyoColors.like : KoteyoColors.textSecondary,
+                color: post.likedByMe
+                    ? KoteyoColors.like
+                    : KoteyoColors.textSecondary,
                 label: formatCount(post.likeCount),
                 semanticLabel: post.likedByMe ? 'Retirer le j’aime' : 'J’aime',
                 onTap: onLike,
@@ -257,12 +265,15 @@ class PostCardView extends StatelessWidget {
               ),
               const Spacer(),
               PostActionButton(
-                icon: post.favoritedByMe ? Icons.bookmark : Icons.bookmark_border,
+                icon: post.favoritedByMe
+                    ? Icons.bookmark
+                    : Icons.bookmark_border,
                 color: post.favoritedByMe
                     ? KoteyoColors.turquoise
                     : KoteyoColors.textSecondary,
-                semanticLabel:
-                    post.favoritedByMe ? 'Retirer des favoris' : 'Ajouter aux favoris',
+                semanticLabel: post.favoritedByMe
+                    ? 'Retirer des favoris'
+                    : 'Ajouter aux favoris',
                 onTap: onFavorite,
               ),
             ],

@@ -10,7 +10,9 @@ String formatCount(int value) {
 }
 
 String _compact(double value, String suffix) {
-  final text = value >= 100 ? value.round().toString() : value.toStringAsFixed(1);
+  final text = value >= 100
+      ? value.round().toString()
+      : value.toStringAsFixed(1);
   final clean = text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
   return '$clean$suffix';
 }
@@ -79,7 +81,9 @@ String appendMissingHashtags(String text, Iterable<String> tags) {
 
   for (final tag in tags) {
     final clean = normalizeHashtag(tag);
-    if (clean.isNotEmpty && !present.contains(clean) && !missing.contains(clean)) {
+    if (clean.isNotEmpty &&
+        !present.contains(clean) &&
+        !missing.contains(clean)) {
       missing.add(clean);
     }
   }

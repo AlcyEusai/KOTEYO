@@ -26,11 +26,15 @@ void main() {
         contains('hors ligne'),
       );
       expect(
-        describeSyncReport(const SyncReport(outcome: SyncOutcome.nothingToSync)),
+        describeSyncReport(
+          const SyncReport(outcome: SyncOutcome.nothingToSync),
+        ),
         'Rien à synchroniser.',
       );
       expect(
-        describeSyncReport(const SyncReport(outcome: SyncOutcome.completed, pushed: 3)),
+        describeSyncReport(
+          const SyncReport(outcome: SyncOutcome.completed, pushed: 3),
+        ),
         contains('3'),
       );
       expect(

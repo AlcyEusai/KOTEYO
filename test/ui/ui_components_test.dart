@@ -5,9 +5,9 @@ import 'package:koteyo/core/theme/koteyo_theme.dart';
 import 'package:koteyo/ui/ui.dart';
 
 Widget host(Widget child) => MaterialApp(
-      theme: buildKoteyoTheme(),
-      home: Scaffold(body: Center(child: child)),
-    );
+  theme: buildKoteyoTheme(),
+  home: Scaffold(body: Center(child: child)),
+);
 
 void main() {
   testWidgets('GradientButton déclenche onPressed', (tester) async {
@@ -24,7 +24,11 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       host(
-        GradientButton(label: 'Publier', loading: true, onPressed: () => taps++),
+        GradientButton(
+          label: 'Publier',
+          loading: true,
+          onPressed: () => taps++,
+        ),
       ),
     );
 

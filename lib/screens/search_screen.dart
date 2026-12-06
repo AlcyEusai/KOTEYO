@@ -182,7 +182,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                         ),
                       const DecoratedBox(
-                        decoration: BoxDecoration(gradient: KoteyoGradients.scrimBottom),
+                        decoration: BoxDecoration(
+                          gradient: KoteyoGradients.scrimBottom,
+                        ),
                       ),
                       Positioned(
                         left: 12,
@@ -206,7 +208,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               stat.count == 1
                                   ? '1 publication'
                                   : '${formatCount(stat.count)} publications',
-                              style: const TextStyle(color: Colors.white70, fontSize: 12),
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
                             ),
                           ],
                         ),
@@ -239,7 +244,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
       return _postList(
         results,
-        header: results.length == 1 ? '1 résultat' : '${results.length} résultats',
+        header: results.length == 1
+            ? '1 résultat'
+            : '${results.length} résultats',
       );
     }
 
@@ -277,7 +284,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ? const EmptyState(
                 icon: Icons.tag,
                 title: 'Aucune tendance pour le moment',
-                message: 'Ajoutez des #hashtags à vos publications : '
+                message:
+                    'Ajoutez des #hashtags à vos publications : '
                     'les plus utilisés apparaîtront ici.',
               )
             : _trendingGrid(tags);
@@ -328,7 +336,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   icon: Icons.groups_outlined,
                   title: 'Communautés',
                   subtitle: 'Nécessitent un service en ligne',
-                  trailing: Icon(Icons.chevron_right, color: KoteyoColors.textSecondary),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: KoteyoColors.textSecondary,
+                  ),
                 ),
               ),
             ),

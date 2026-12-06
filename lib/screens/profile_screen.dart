@@ -91,7 +91,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       profile.displayName,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -158,11 +161,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SliverPadding(
                   padding: const EdgeInsets.all(2),
                   sliver: SliverGrid(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 3,
-                      crossAxisSpacing: 3,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 3,
+                          crossAxisSpacing: 3,
+                        ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) => PostGridTile(
                         post: items[index],
@@ -202,7 +206,10 @@ class _Stat extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(color: KoteyoColors.textSecondary, fontSize: 12),
+              style: const TextStyle(
+                color: KoteyoColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
           ],
         ),
@@ -238,7 +245,9 @@ class _IconTab extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Icon(
                 icon,
-                color: selected ? KoteyoColors.turquoise : KoteyoColors.textSecondary,
+                color: selected
+                    ? KoteyoColors.turquoise
+                    : KoteyoColors.textSecondary,
               ),
             ),
             Container(

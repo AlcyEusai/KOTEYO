@@ -155,7 +155,11 @@ class SocialRepository {
       throw ArgumentError('La publication ne peut pas être vide.');
     }
 
-    return _createPost(text: content, mediaType: 'text', visibility: visibility);
+    return _createPost(
+      text: content,
+      mediaType: 'text',
+      visibility: visibility,
+    );
   }
 
   Future<String> createMediaPost({
@@ -254,7 +258,8 @@ class SocialRepository {
 
       await txn.delete(
         'outbox',
-        where: "entity_type = 'comment' AND entity_id IN "
+        where:
+            "entity_type = 'comment' AND entity_id IN "
             '(SELECT id FROM comments WHERE post_id = ?)',
         whereArgs: [postId],
       );

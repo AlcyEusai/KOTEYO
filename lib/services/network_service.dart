@@ -6,7 +6,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 /// pas qu'Internet ou un serveur soit joignable.
 class NetworkService {
   NetworkService({Connectivity? connectivity})
-      : _connectivity = connectivity ?? Connectivity();
+    : _connectivity = connectivity ?? Connectivity();
 
   final Connectivity _connectivity;
 

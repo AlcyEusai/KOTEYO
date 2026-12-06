@@ -102,49 +102,61 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     KoteyoCard(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
                       child: Column(
                         children: [
                           SettingsTile(
                             icon: Icons.person_outline,
                             title: 'Compte et sécurité',
-                            onTap: () => _open(context, const AccountSettingsPage()),
+                            onTap: () =>
+                                _open(context, const AccountSettingsPage()),
                           ),
                           const Divider(),
                           SettingsTile(
                             icon: Icons.lock_outline,
                             title: 'Confidentialité',
-                            onTap: () => _open(context, const PrivacySettingsPage()),
+                            onTap: () =>
+                                _open(context, const PrivacySettingsPage()),
                           ),
                           const Divider(),
                           SettingsTile(
                             icon: Icons.notifications_none,
                             title: 'Notifications',
-                            onTap: () => _open(context, const NotificationsSettingsPage()),
+                            onTap: () => _open(
+                              context,
+                              const NotificationsSettingsPage(),
+                            ),
                           ),
                           const Divider(),
                           SettingsTile(
                             icon: Icons.palette_outlined,
                             title: 'Apparence',
-                            onTap: () => _open(context, const AppearanceSettingsPage()),
+                            onTap: () =>
+                                _open(context, const AppearanceSettingsPage()),
                           ),
                           const Divider(),
                           SettingsTile(
                             icon: Icons.storage_outlined,
                             title: 'Stockage et données',
-                            onTap: () => _open(context, const StorageSettingsPage()),
+                            onTap: () =>
+                                _open(context, const StorageSettingsPage()),
                           ),
                           const Divider(),
                           SettingsTile(
                             icon: Icons.sync_alt,
                             title: 'Réseau et synchronisation',
-                            onTap: () => _open(context, const NetworkSettingsPage()),
+                            onTap: () =>
+                                _open(context, const NetworkSettingsPage()),
                           ),
                           const Divider(),
                           SettingsTile(
                             icon: Icons.info_outline,
                             title: 'À propos de KOTEYO',
-                            onTap: () => _open(context, const AboutSettingsPage()),
+                            onTap: () =>
+                                _open(context, const AboutSettingsPage()),
                           ),
                         ],
                       ),

@@ -44,11 +44,11 @@ class Profile {
   }
 
   factory Profile.fromMap(Map<String, Object?> map) => Profile(
-        id: map['id'] as String,
-        displayName: map['display_name'] as String,
-        handle: map['handle'] as String,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
-        bio: map['bio'] as String? ?? '',
-        avatarPath: map['avatar_path'] as String?,
-      );
+    id: map['id'] as String,
+    displayName: map['display_name'] as String,
+    handle: map['handle'] as String,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
+    bio: map['bio'] as String? ?? '',
+    avatarPath: map['avatar_path'] as String?,
+  );
 }

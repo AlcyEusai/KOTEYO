@@ -29,15 +29,22 @@ void main() {
       expect(await follows.followingIds('me'), {'a', 'b'});
       expect(await follows.followingCount('me'), 2);
       expect(await follows.followerCount('me'), 1);
-      expect(await follows.isFollowing(followerId: 'me', followeeId: 'a'), isTrue);
+      expect(
+        await follows.isFollowing(followerId: 'me', followeeId: 'a'),
+        isTrue,
+      );
 
       await follows.unfollow(followerId: 'me', followeeId: 'a');
-      expect(await follows.isFollowing(followerId: 'me', followeeId: 'a'), isFalse);
+      expect(
+        await follows.isFollowing(followerId: 'me', followeeId: 'a'),
+        isFalse,
+      );
     });
 
     test('impossible de se suivre soi-même', () async {
       expect(
-        () => FollowRepository(database).follow(followerId: 'x', followeeId: 'x'),
+        () =>
+            FollowRepository(database).follow(followerId: 'x', followeeId: 'x'),
         throwsArgumentError,
       );
     });
@@ -55,7 +62,10 @@ void main() {
       await repository.setBool(AppSettings.keyDefaultLocalOnly, true);
       await repository.setBool(AppSettings.keyAutoplayVideos, false);
       await repository.setBool(AppSettings.keyOnboardingDone, true);
-      await repository.setBool(AppSettings.keyAutoplayVideos, false); // remplace
+      await repository.setBool(
+        AppSettings.keyAutoplayVideos,
+        false,
+      ); // remplace
 
       settings = await repository.load();
       expect(settings.defaultLocalOnly, isTrue);
@@ -69,7 +79,9 @@ void main() {
     test('conversations, messages, non-lus', () async {
       final repository = MessageRepository(database);
 
-      final conversation = await repository.createConversation(title: 'Famille');
+      final conversation = await repository.createConversation(
+        title: 'Famille',
+      );
       expect(
         () => repository.createConversation(title: ' '),
         throwsArgumentError,

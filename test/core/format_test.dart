@@ -44,10 +44,7 @@ void main() {
     });
 
     test('au-delà d’une semaine : date jj/mm/aaaa', () {
-      expect(
-        formatRelativeTime(DateTime(2026, 11, 2), now: now),
-        '02/11/2026',
-      );
+      expect(formatRelativeTime(DateTime(2026, 11, 2), now: now), '02/11/2026');
     });
   });
 
@@ -61,10 +58,11 @@ void main() {
 
   group('hashtags', () {
     test('extractHashtags : minuscules, sans doublon, accents', () {
-      expect(
-        extractHashtags('Beau #Voyage en #été #voyage #nature_2'),
-        ['voyage', 'été', 'nature_2'],
-      );
+      expect(extractHashtags('Beau #Voyage en #été #voyage #nature_2'), [
+        'voyage',
+        'été',
+        'nature_2',
+      ]);
     });
 
     test('extractHashtags : texte sans hashtag', () {

@@ -24,10 +24,12 @@ class SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = destructive ? KoteyoColors.danger : KoteyoColors.textPrimary;
-    final iconColor =
-        destructive ? KoteyoColors.danger : KoteyoColors.textSecondary;
+    final iconColor = destructive
+        ? KoteyoColors.danger
+        : KoteyoColors.textSecondary;
 
-    final Widget end = trailing ??
+    final Widget end =
+        trailing ??
         (onTap != null
             ? const Icon(Icons.chevron_right, color: KoteyoColors.textSecondary)
             : const SizedBox.shrink());

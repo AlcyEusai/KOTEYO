@@ -24,10 +24,7 @@ ThemeData buildKoteyoTheme() {
     outlineVariant: KoteyoColors.border,
   );
 
-  final base = ThemeData(
-    brightness: Brightness.dark,
-    colorScheme: scheme,
-  );
+  final base = ThemeData(brightness: Brightness.dark, colorScheme: scheme);
 
   return base.copyWith(
     scaffoldBackgroundColor: KoteyoColors.background,

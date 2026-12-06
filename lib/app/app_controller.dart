@@ -47,10 +47,10 @@ class AppController extends ChangeNotifier {
   bool get syncConfigured => services.sync.isConfigured;
 
   NetworkStatusView get networkStatus => describeNetworkStatus(
-        online: online,
-        syncConfigured: syncConfigured,
-        pendingCount: pendingSyncCount,
-      );
+    online: online,
+    syncConfigured: syncConfigured,
+    pendingCount: pendingSyncCount,
+  );
 
   List<Post> get myPosts {
     final id = profile?.id;
@@ -74,7 +74,9 @@ class AppController extends ChangeNotifier {
     }
 
     online = await services.network.isOnline();
-    _networkSubscription = services.network.onlineChanges.listen(_onNetworkChanged);
+    _networkSubscription = services.network.onlineChanges.listen(
+      _onNetworkChanged,
+    );
 
     loading = false;
     _notify();
@@ -161,7 +163,10 @@ class AppController extends ChangeNotifier {
     final me = profile;
     if (me == null) return;
 
-    final liked = await services.likes.toggleLike(postId: post.id, userId: me.id);
+    final liked = await services.likes.toggleLike(
+      postId: post.id,
+      userId: me.id,
+    );
 
     _patchPost(
       post.id,
@@ -228,9 +233,7 @@ class AppController extends ChangeNotifier {
   }
 
   void _patchPost(String id, Post Function(Post) transform) {
-    posts = [
-      for (final item in posts) item.id == id ? transform(item) : item,
-    ];
+    posts = [for (final item in posts) item.id == id ? transform(item) : item];
     _notify();
   }
 
@@ -284,7 +287,8 @@ class AppController extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> completeOnboarding() => setSetting(AppSettings.keyOnboardingDone, true);
+  Future<void> completeOnboarding() =>
+      setSetting(AppSettings.keyOnboardingDone, true);
 
   // --- Données locales ------------------------------------------------------
 

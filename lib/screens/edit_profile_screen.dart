@@ -117,7 +117,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       navigator.pop();
       if (!widget.isSetup) {
-        messenger.showSnackBar(const SnackBar(content: Text('Profil enregistré.')));
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Profil enregistré.')),
+        );
       }
     } on ArgumentError catch (error) {
       if (!mounted) return;
@@ -144,7 +146,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final app = AppScope.of(context);
     final profile = app.profile;
 
-    final avatarPath = _removeAvatar ? null : (_pickedAvatar ?? profile?.avatarPath);
+    final avatarPath = _removeAvatar
+        ? null
+        : (_pickedAvatar ?? profile?.avatarPath);
     final hasAvatar = avatarPath != null && avatarPath.isNotEmpty;
 
     return Column(
@@ -198,9 +202,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         onPressed: _saving
                             ? null
                             : () => setState(() {
-                                  _pickedAvatar = null;
-                                  _removeAvatar = true;
-                                }),
+                                _pickedAvatar = null;
+                                _removeAvatar = true;
+                              }),
                         child: const Text('Retirer la photo'),
                       ),
                     const SizedBox(height: 16),
@@ -234,7 +238,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 8),
-                      Text(_error!, style: const TextStyle(color: KoteyoColors.danger)),
+                      Text(
+                        _error!,
+                        style: const TextStyle(color: KoteyoColors.danger),
+                      ),
                     ],
                     const SizedBox(height: 20),
                     GradientButton(

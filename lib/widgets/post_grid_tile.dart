@@ -26,7 +26,11 @@ class PostGridTile extends StatelessWidget {
       return Container(
         decoration: const BoxDecoration(gradient: KoteyoGradients.brand),
         alignment: Alignment.center,
-        child: const Icon(Icons.play_circle_outline, color: Colors.white, size: 38),
+        child: const Icon(
+          Icons.play_circle_outline,
+          color: Colors.white,
+          size: 38,
+        ),
       );
     }
 

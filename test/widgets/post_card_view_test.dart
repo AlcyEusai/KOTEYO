@@ -5,9 +5,9 @@ import 'package:koteyo/models/post.dart';
 import 'package:koteyo/widgets/post_card.dart';
 
 Widget host(Widget child) => MaterialApp(
-      theme: buildKoteyoTheme(),
-      home: Scaffold(body: SingleChildScrollView(child: child)),
-    );
+  theme: buildKoteyoTheme(),
+  home: Scaffold(body: SingleChildScrollView(child: child)),
+);
 
 final _created = DateTime(2026, 11, 30, 10);
 final _now = DateTime(2026, 11, 30, 12);
@@ -32,7 +32,9 @@ Post _post({
 }
 
 void main() {
-  testWidgets('affiche auteur, date relative, texte et compteurs', (tester) async {
+  testWidgets('affiche auteur, date relative, texte et compteurs', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
         PostCardView(

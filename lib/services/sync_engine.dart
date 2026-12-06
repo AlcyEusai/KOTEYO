@@ -67,8 +67,8 @@ class SyncEngine {
     this.database, {
     OutboxRepository? outbox,
     SyncTransport? transport,
-  })  : outbox = outbox ?? OutboxRepository(database),
-        transport = transport ?? const NotConfiguredSyncTransport();
+  }) : outbox = outbox ?? OutboxRepository(database),
+       transport = transport ?? const NotConfiguredSyncTransport();
 
   final AppDatabase database;
   final OutboxRepository outbox;

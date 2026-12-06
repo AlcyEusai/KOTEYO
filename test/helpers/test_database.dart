@@ -16,7 +16,8 @@ Future<AppDatabase> openMemoryDatabase() async {
 }
 
 /// Crée un dossier temporaire ; à supprimer avec [deleteTempDir].
-Directory createTempDir() => Directory.systemTemp.createTempSync('koteyo_test_');
+Directory createTempDir() =>
+    Directory.systemTemp.createTempSync('koteyo_test_');
 
 void deleteTempDir(Directory dir) {
   if (dir.existsSync()) dir.deleteSync(recursive: true);
@@ -33,10 +34,9 @@ Future<Map<String, List<String>>> schemaSignature(Database db) async {
   for (final row in tables) {
     final name = row['name'] as String;
     final columns = await db.rawQuery('PRAGMA table_info($name)');
-    result[name] = columns
-        .map((c) => '${c['name']}:${c['type']}:${c['notnull']}')
-        .toList()
-      ..sort();
+    result[name] =
+        columns.map((c) => '${c['name']}:${c['type']}:${c['notnull']}').toList()
+          ..sort();
   }
   return result;
 }

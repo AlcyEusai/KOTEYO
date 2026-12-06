@@ -52,10 +52,7 @@ class KoteyoSideNav extends StatelessWidget {
                   ],
                 ),
               ),
-              if (footer != null) ...[
-                const SizedBox(height: 12),
-                footer!,
-              ],
+              if (footer != null) ...[const SizedBox(height: 12), footer!],
             ],
           ),
         ),
@@ -98,9 +95,7 @@ class _SideItem extends StatelessWidget {
                   Icon(
                     selected ? item.activeIcon : item.icon,
                     size: 21,
-                    color: selected
-                        ? Colors.white
-                        : KoteyoColors.textSecondary,
+                    color: selected ? Colors.white : KoteyoColors.textSecondary,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -108,7 +103,9 @@ class _SideItem extends StatelessWidget {
                       item.label,
                       style: TextStyle(
                         fontSize: 14.5,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: selected
                             ? Colors.white
                             : KoteyoColors.textSecondary,

@@ -23,12 +23,12 @@ class OutboxItem {
   final String? lastError;
 
   factory OutboxItem.fromMap(Map<String, Object?> map) => OutboxItem(
-        id: map['id'] as String,
-        entityType: map['entity_type'] as String,
-        entityId: map['entity_id'] as String,
-        operation: map['operation'] as String,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
-        attempts: (map['attempts'] as int?) ?? 0,
-        lastError: map['last_error'] as String?,
-      );
+    id: map['id'] as String,
+    entityType: map['entity_type'] as String,
+    entityId: map['entity_id'] as String,
+    operation: map['operation'] as String,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
+    attempts: (map['attempts'] as int?) ?? 0,
+    lastError: map['last_error'] as String?,
+  );
 }

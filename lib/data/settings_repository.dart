@@ -18,11 +18,10 @@ class SettingsRepository {
   Future<AppSettings> load() async => AppSettings.fromMap(await loadAll());
 
   Future<void> setBool(String name, bool value) async {
-    await database.db.insert(
-      'settings',
-      {'name': name, 'value': value ? '1' : '0'},
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await database.db.insert('settings', {
+      'name': name,
+      'value': value ? '1' : '0',
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<bool> hasKey(String name) async {

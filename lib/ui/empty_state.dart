@@ -57,10 +57,7 @@ class EmptyState extends StatelessWidget {
                   height: 1.45,
                 ),
               ),
-              if (action != null) ...[
-                const SizedBox(height: 20),
-                action!,
-              ],
+              if (action != null) ...[const SizedBox(height: 20), action!],
             ],
           ),
         ),

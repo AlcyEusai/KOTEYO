@@ -36,7 +36,8 @@ NetworkStatusView describeNetworkStatus({
     return const NetworkStatusView(
       mode: NetworkMode.onlineNoSync,
       title: 'Réseau détecté',
-      message: 'Aucun serveur de synchronisation n’est configuré : '
+      message:
+          'Aucun serveur de synchronisation n’est configuré : '
           'vos données restent sur cet appareil.',
       icon: Icons.cloud_outlined,
     );

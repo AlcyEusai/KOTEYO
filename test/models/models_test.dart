@@ -52,11 +52,11 @@ void main() {
 
   test('Profile.displayHandle n’ajoute jamais deux @', () {
     Profile build(String handle) => Profile(
-          id: 'u',
-          displayName: 'U',
-          handle: handle,
-          createdAt: DateTime(2026),
-        );
+      id: 'u',
+      displayName: 'U',
+      handle: handle,
+      createdAt: DateTime(2026),
+    );
 
     expect(build('eusai').displayHandle, '@eusai');
     expect(build('@eusai').displayHandle, '@eusai');

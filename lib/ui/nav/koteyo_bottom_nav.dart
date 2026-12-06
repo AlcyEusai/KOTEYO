@@ -96,8 +96,9 @@ class _BottomNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        selected ? KoteyoColors.violetLight : KoteyoColors.textSecondary;
+    final color = selected
+        ? KoteyoColors.violetLight
+        : KoteyoColors.textSecondary;
 
     return Semantics(
       button: true,

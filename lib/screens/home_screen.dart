@@ -84,7 +84,8 @@ class _DesktopFeedState extends State<DesktopFeed> {
                 ? EmptyState(
                     icon: Icons.video_library_outlined,
                     title: 'Aucune publication',
-                    message: 'Créez votre première vidéo, photo ou texte : '
+                    message:
+                        'Créez votre première vidéo, photo ou texte : '
                         'elle apparaîtra ici, même sans Internet.',
                     action: GradientButton(
                       label: 'Créer une publication',

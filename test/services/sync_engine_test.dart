@@ -95,23 +95,29 @@ void main() {
     expect(await outbox.count(), 0);
   });
 
-  test('refus du serveur : éléments conservés avec compteur d’essais', () async {
-    await repository.createTextPost('a');
-    final engine = SyncEngine(database, transport: FakeTransport(ack: false));
+  test(
+    'refus du serveur : éléments conservés avec compteur d’essais',
+    () async {
+      await repository.createTextPost('a');
+      final engine = SyncEngine(database, transport: FakeTransport(ack: false));
 
-    final report = await engine.syncNow(online: true);
+      final report = await engine.syncNow(online: true);
 
-    expect(report.outcome, SyncOutcome.failed);
-    expect(report.failed, 1);
-    final item = (await outbox.pending()).single;
-    expect(item.attempts, 1);
-    expect(item.lastError, 'refusé');
-    expect((await repository.getPosts()).single.syncStatus, 'pending');
-  });
+      expect(report.outcome, SyncOutcome.failed);
+      expect(report.failed, 1);
+      final item = (await outbox.pending()).single;
+      expect(item.attempts, 1);
+      expect(item.lastError, 'refusé');
+      expect((await repository.getPosts()).single.syncStatus, 'pending');
+    },
+  );
 
   test('erreur de transport : tout est conservé', () async {
     await repository.createTextPost('a');
-    final engine = SyncEngine(database, transport: FakeTransport(throwError: true));
+    final engine = SyncEngine(
+      database,
+      transport: FakeTransport(throwError: true),
+    );
 
     final report = await engine.syncNow(online: true);
 

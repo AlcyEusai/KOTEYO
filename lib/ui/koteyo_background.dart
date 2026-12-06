@@ -26,9 +26,7 @@ class KoteyoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: KoteyoBackground(
-        child: SafeArea(child: child),
-      ),
+      body: KoteyoBackground(child: SafeArea(child: child)),
     );
   }
 }

@@ -19,18 +19,14 @@ class OutboxRepository {
     required String operation,
     DateTime? now,
   }) async {
-    await executor.insert(
-      'outbox',
-      {
-        'id': '$entityType:$entityId:$operation',
-        'entity_type': entityType,
-        'entity_id': entityId,
-        'operation': operation,
-        'created_at': (now ?? DateTime.now()).millisecondsSinceEpoch,
-        'attempts': 0,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await executor.insert('outbox', {
+      'id': '$entityType:$entityId:$operation',
+      'entity_type': entityType,
+      'entity_id': entityId,
+      'operation': operation,
+      'created_at': (now ?? DateTime.now()).millisecondsSinceEpoch,
+      'attempts': 0,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<List<OutboxItem>> pending({int limit = 100}) async {
@@ -43,7 +39,9 @@ class OutboxRepository {
   }
 
   Future<int> count() async {
-    final result = await database.db.rawQuery('SELECT COUNT(*) AS c FROM outbox');
+    final result = await database.db.rawQuery(
+      'SELECT COUNT(*) AS c FROM outbox',
+    );
     return Sqflite.firstIntValue(result) ?? 0;
   }
 

@@ -6,9 +6,8 @@ import 'publish_screen.dart';
 
 /// Pousse une page plein écran avec le fond KOTEYO et la zone sûre.
 Future<T?> pushKoteyoPage<T>(BuildContext context, Widget page) {
-  return Navigator.of(context).push<T>(
-    MaterialPageRoute<T>(builder: (_) => KoteyoPage(child: page)),
-  );
+  return Navigator.of(context)
+      .push<T>(MaterialPageRoute<T>(builder: (_) => KoteyoPage(child: page)));
 }
 
 Future<void> openPublishScreen(BuildContext context) {

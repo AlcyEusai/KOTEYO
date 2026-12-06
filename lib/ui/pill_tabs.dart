@@ -60,10 +60,14 @@ class _Pill extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
             decoration: BoxDecoration(
-              color: selected ? KoteyoColors.surfaceSelected : Colors.transparent,
+              color: selected
+                  ? KoteyoColors.surfaceSelected
+                  : Colors.transparent,
               borderRadius: radius,
               border: Border.all(
-                color: selected ? KoteyoColors.violetBorder : Colors.transparent,
+                color: selected
+                    ? KoteyoColors.violetBorder
+                    : Colors.transparent,
               ),
             ),
             child: Text(

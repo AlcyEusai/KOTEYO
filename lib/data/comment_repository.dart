@@ -61,7 +61,10 @@ class CommentRepository {
   }
 
   /// Supprime un commentaire, uniquement s'il appartient à [authorId].
-  Future<bool> delete({required String commentId, required String authorId}) async {
+  Future<bool> delete({
+    required String commentId,
+    required String authorId,
+  }) async {
     final count = await database.db.delete(
       'comments',
       where: 'id = ? AND author_id = ?',

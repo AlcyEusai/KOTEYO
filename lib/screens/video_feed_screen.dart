@@ -77,7 +77,8 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> with RouteAware {
           ? EmptyState(
               icon: Icons.video_library_outlined,
               title: 'Aucune publication',
-              message: 'Créez votre première vidéo, photo ou texte : '
+              message:
+                  'Créez votre première vidéo, photo ou texte : '
                   'elle apparaîtra ici, même sans Internet.',
               action: GradientButton(
                 label: 'Créer une publication',
@@ -89,7 +90,8 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> with RouteAware {
           : const EmptyState(
               icon: Icons.people_outline,
               title: 'Aucun abonnement',
-              message: 'Les abonnements nécessitent un service en ligne qui '
+              message:
+                  'Les abonnements nécessitent un service en ligne qui '
                   'n’existe pas encore dans cette version.',
             );
     } else {

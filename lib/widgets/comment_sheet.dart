@@ -145,95 +145,98 @@ class _CommentSheetState extends State<CommentSheet> {
                       child: Center(child: CircularProgressIndicator()),
                     )
                   : comments.isEmpty
-                      ? const Padding(
-                          padding: EdgeInsets.all(32),
-                          child: Text(
-                            'Aucun commentaire pour le moment.',
-                            style: TextStyle(color: KoteyoColors.textSecondary),
-                          ),
-                        )
-                      : ListView.builder(
-                          shrinkWrap: true,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 8,
-                          ),
-                          itemCount: comments.length,
-                          itemBuilder: (context, index) {
-                            final comment = comments[index];
-                            final mine = comment.authorId == me?.id;
+                  ? const Padding(
+                      padding: EdgeInsets.all(32),
+                      child: Text(
+                        'Aucun commentaire pour le moment.',
+                        style: TextStyle(color: KoteyoColors.textSecondary),
+                      ),
+                    )
+                  : ListView.builder(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
+                      itemCount: comments.length,
+                      itemBuilder: (context, index) {
+                        final comment = comments[index];
+                        final mine = comment.authorId == me?.id;
 
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  KoteyoAvatar(
-                                    name: comment.authorName,
-                                    imagePath: mine ? me?.avatarPath : null,
-                                    size: 34,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              KoteyoAvatar(
+                                name: comment.authorName,
+                                imagePath: mine ? me?.avatarPath : null,
+                                size: 34,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
                                       children: [
-                                        Row(
-                                          children: [
-                                            Flexible(
-                                              child: Text(
-                                                comment.authorName,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 13.5,
-                                                ),
-                                              ),
+                                        Flexible(
+                                          child: Text(
+                                            comment.authorName,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13.5,
                                             ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              formatRelativeTime(comment.createdAt),
-                                              style: const TextStyle(
-                                                color: KoteyoColors.textSecondary,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ],
+                                          ),
                                         ),
-                                        const SizedBox(height: 2),
-                                        HashtagText(
-                                          comment.text,
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          formatRelativeTime(comment.createdAt),
                                           style: const TextStyle(
-                                            fontSize: 14.5,
-                                            height: 1.35,
+                                            color: KoteyoColors.textSecondary,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ],
                                     ),
-                                  ),
-                                  if (mine)
-                                    IconButton(
-                                      onPressed: () => _delete(comment),
-                                      tooltip: 'Supprimer le commentaire',
-                                      visualDensity: VisualDensity.compact,
-                                      icon: const Icon(
-                                        Icons.delete_outline,
-                                        size: 20,
-                                        color: KoteyoColors.textSecondary,
+                                    const SizedBox(height: 2),
+                                    HashtagText(
+                                      comment.text,
+                                      style: const TextStyle(
+                                        fontSize: 14.5,
+                                        height: 1.35,
                                       ),
                                     ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            );
-                          },
-                        ),
+                              if (mine)
+                                IconButton(
+                                  onPressed: () => _delete(comment),
+                                  tooltip: 'Supprimer le commentaire',
+                                  visualDensity: VisualDensity.compact,
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    size: 20,
+                                    color: KoteyoColors.textSecondary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
             ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
                   _error!,
-                  style: const TextStyle(color: KoteyoColors.danger, fontSize: 13),
+                  style: const TextStyle(
+                    color: KoteyoColors.danger,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             Padding(

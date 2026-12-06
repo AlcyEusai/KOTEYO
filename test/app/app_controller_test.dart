@@ -78,25 +78,31 @@ void main() {
     await database.close();
   });
 
-  test('load : crée le profil local, onboarding à faire sur une base neuve', () async {
-    await controller.load();
+  test(
+    'load : crée le profil local, onboarding à faire sur une base neuve',
+    () async {
+      await controller.load();
 
-    expect(controller.loading, isFalse);
-    expect(controller.profile, isNotNull);
-    expect(controller.settings.onboardingDone, isFalse);
-    expect(controller.posts, isEmpty);
-    expect(controller.online, isFalse);
-  });
+      expect(controller.loading, isFalse);
+      expect(controller.profile, isNotNull);
+      expect(controller.settings.onboardingDone, isFalse);
+      expect(controller.posts, isEmpty);
+      expect(controller.online, isFalse);
+    },
+  );
 
-  test('load : un utilisateur qui a déjà du contenu saute l’onboarding', () async {
-    await services.social.ensureLocalProfile();
-    await services.social.createTextPost('Ancienne publication');
+  test(
+    'load : un utilisateur qui a déjà du contenu saute l’onboarding',
+    () async {
+      await services.social.ensureLocalProfile();
+      await services.social.createTextPost('Ancienne publication');
 
-    await controller.load();
+      await controller.load();
 
-    expect(controller.settings.onboardingDone, isTrue);
-    expect(controller.posts, hasLength(1));
-  });
+      expect(controller.settings.onboardingDone, isTrue);
+      expect(controller.posts, hasLength(1));
+    },
+  );
 
   test('completeOnboarding persiste le choix', () async {
     await controller.load();
@@ -125,38 +131,44 @@ void main() {
     expect(controller.pendingSyncCount, 0);
   });
 
-  test('publish média : copie le fichier et enregistre le chemin copié', () async {
-    await controller.load();
+  test(
+    'publish média : copie le fichier et enregistre le chemin copié',
+    () async {
+      await controller.load();
 
-    await controller.publish(
-      text: 'Photo',
-      visibility: 'everyone',
-      mediaSourcePath: '/gallery/photo.jpg',
-      mediaType: 'image',
-    );
-
-    expect(media.saved, hasLength(1));
-    expect(controller.posts.single.mediaPath, media.saved.single);
-    expect(media.deleted, isEmpty);
-  });
-
-  test('publish média en échec : la copie est supprimée (pas d’orphelin)', () async {
-    await controller.load();
-
-    await expectLater(
-      controller.publish(
-        text: 'x',
+      await controller.publish(
+        text: 'Photo',
         visibility: 'everyone',
-        mediaSourcePath: '/gallery/clip.gif',
-        mediaType: 'gif', // refusé par le dépôt
-      ),
-      throwsArgumentError,
-    );
+        mediaSourcePath: '/gallery/photo.jpg',
+        mediaType: 'image',
+      );
 
-    expect(media.saved, hasLength(1));
-    expect(media.deleted, media.saved);
-    expect(controller.posts, isEmpty);
-  });
+      expect(media.saved, hasLength(1));
+      expect(controller.posts.single.mediaPath, media.saved.single);
+      expect(media.deleted, isEmpty);
+    },
+  );
+
+  test(
+    'publish média en échec : la copie est supprimée (pas d’orphelin)',
+    () async {
+      await controller.load();
+
+      await expectLater(
+        controller.publish(
+          text: 'x',
+          visibility: 'everyone',
+          mediaSourcePath: '/gallery/clip.gif',
+          mediaType: 'gif', // refusé par le dépôt
+        ),
+        throwsArgumentError,
+      );
+
+      expect(media.saved, hasLength(1));
+      expect(media.deleted, media.saved);
+      expect(controller.posts, isEmpty);
+    },
+  );
 
   test('toggleLike / toggleFavorite mettent l’état à jour', () async {
     await controller.load();
@@ -243,22 +255,25 @@ void main() {
     expect(media.deleted, hasLength(2));
   });
 
-  test('saveProfile : pseudo invalide refusé, l’avatar copié est nettoyé', () async {
-    await controller.load();
+  test(
+    'saveProfile : pseudo invalide refusé, l’avatar copié est nettoyé',
+    () async {
+      await controller.load();
 
-    await expectLater(
-      controller.saveProfile(
-        displayName: 'Alex',
-        handle: 'a b',
-        bio: '',
-        newAvatarSourcePath: '/gallery/a.jpg',
-      ),
-      throwsArgumentError,
-    );
+      await expectLater(
+        controller.saveProfile(
+          displayName: 'Alex',
+          handle: 'a b',
+          bio: '',
+          newAvatarSourcePath: '/gallery/a.jpg',
+        ),
+        throwsArgumentError,
+      );
 
-    // L'avatar copié avant l'échec est nettoyé.
-    expect(media.deleted, media.saved);
-  });
+      // L'avatar copié avant l'échec est nettoyé.
+      expect(media.deleted, media.saved);
+    },
+  );
 
   test('setSetting persiste les préférences', () async {
     await controller.load();
@@ -269,19 +284,22 @@ void main() {
     expect((await services.settings.load()).muteVideos, isTrue);
   });
 
-  test('syncNow sans serveur : rien n’est envoyé ni marqué synchronisé', () async {
-    await controller.load();
-    await controller.publish(text: 'En attente', visibility: 'everyone');
+  test(
+    'syncNow sans serveur : rien n’est envoyé ni marqué synchronisé',
+    () async {
+      await controller.load();
+      await controller.publish(text: 'En attente', visibility: 'everyone');
 
-    final report = await controller.syncNow();
+      final report = await controller.syncNow();
 
-    expect(controller.syncConfigured, isFalse);
-    expect(report.outcome, SyncOutcome.notConfigured);
-    expect(controller.pendingSyncCount, 1);
-    expect(controller.posts.single.syncStatus, 'pending');
-    expect(controller.syncing, isFalse);
-    expect(controller.lastSyncReport, isNotNull);
-  });
+      expect(controller.syncConfigured, isFalse);
+      expect(report.outcome, SyncOutcome.notConfigured);
+      expect(controller.pendingSyncCount, 1);
+      expect(controller.posts.single.syncStatus, 'pending');
+      expect(controller.syncing, isFalse);
+      expect(controller.lastSyncReport, isNotNull);
+    },
+  );
 
   test('l’état réseau suit les changements de connectivité', () async {
     await controller.load();

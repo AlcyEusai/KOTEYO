@@ -18,11 +18,11 @@ class Community {
   final bool isJoined;
 
   factory Community.fromMap(Map<String, Object?> map) => Community(
-        id: map['id'] as String,
-        name: map['name'] as String,
-        description: map['description'] as String? ?? '',
-        createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
-        memberCount: (map['member_count'] as int?) ?? 0,
-        isJoined: ((map['is_joined'] as int?) ?? 0) == 1,
-      );
+    id: map['id'] as String,
+    name: map['name'] as String,
+    description: map['description'] as String? ?? '',
+    createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
+    memberCount: (map['member_count'] as int?) ?? 0,
+    isJoined: ((map['is_joined'] as int?) ?? 0) == 1,
+  );
 }

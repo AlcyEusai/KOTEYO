@@ -2,7 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/koteyo_tokens.dart';
 
-enum NavTarget { home, discover, create, messages, communities, profile, settings }
+enum NavTarget {
+  home,
+  discover,
+  create,
+  messages,
+  communities,
+  profile,
+  settings,
+}
 
 class NavItem {
   const NavItem({

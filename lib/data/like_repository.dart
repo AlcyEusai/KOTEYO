@@ -12,7 +12,10 @@ class LikeRepository {
   }
 
   /// Bascule le favori. Retourne `true` si la publication est désormais en favori.
-  Future<bool> toggleFavorite({required String postId, required String userId}) {
+  Future<bool> toggleFavorite({
+    required String postId,
+    required String userId,
+  }) {
     return _toggle('post_favorites', postId, userId);
   }
 

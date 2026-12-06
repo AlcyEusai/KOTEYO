@@ -59,7 +59,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: InfoBanner(
-              message: 'Les messages privés et les groupes nécessitent un service '
+              message:
+                  'Les messages privés et les groupes nécessitent un service '
                   'en ligne. Cette version de KOTEYO n’envoie ni ne reçoit aucun message.',
             ),
           ),
@@ -68,11 +69,15 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 ? EmptyState(
                     icon: Icons.chat_bubble_outline,
                     title: _tab == 0 ? 'Aucune conversation' : 'Aucun groupe',
-                    message: 'Vos conversations apparaîtront ici quand le réseau '
+                    message:
+                        'Vos conversations apparaîtront ici quand le réseau '
                         'sera disponible.',
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     itemCount: conversations.length,
                     separatorBuilder: (context, index) => const Divider(),
                     itemBuilder: (context, index) =>
@@ -112,7 +117,10 @@ class _ConversationTile extends StatelessWidget {
         children: [
           Text(
             formatRelativeTime(conversation.updatedAt),
-            style: const TextStyle(color: KoteyoColors.textSecondary, fontSize: 12),
+            style: const TextStyle(
+              color: KoteyoColors.textSecondary,
+              fontSize: 12,
+            ),
           ),
           if (conversation.unreadCount > 0) ...[
             const SizedBox(height: 4),

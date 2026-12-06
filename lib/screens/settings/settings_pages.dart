@@ -53,12 +53,14 @@ class AccountSettingsPage extends StatelessWidget {
           SettingsTile(
             icon: Icons.edit_outlined,
             title: 'Modifier le profil',
-            onTap: () => pushKoteyoPage<void>(context, const EditProfileScreen()),
+            onTap: () =>
+                pushKoteyoPage<void>(context, const EditProfileScreen()),
           ),
         ]),
         const SizedBox(height: 16),
         const InfoBanner(
-          message: 'Votre compte est un profil local, stocké sur cet appareil. '
+          message:
+              'Votre compte est un profil local, stocké sur cet appareil. '
               'Il n’y a ni mot de passe ni connexion en ligne dans cette version.',
         ),
         const SizedBox(height: 16),
@@ -93,15 +95,18 @@ class PrivacySettingsPage extends StatelessWidget {
           SettingsSwitchTile(
             icon: Icons.lock_outline,
             title: 'Local uniquement par défaut',
-            subtitle: 'Les nouvelles publications ne seront jamais envoyées, '
+            subtitle:
+                'Les nouvelles publications ne seront jamais envoyées, '
                 'même si une synchronisation existe un jour.',
             value: app.settings.defaultLocalOnly,
-            onChanged: (value) => app.setSetting(AppSettings.keyDefaultLocalOnly, value),
+            onChanged: (value) =>
+                app.setSetting(AppSettings.keyDefaultLocalOnly, value),
           ),
         ]),
         const SizedBox(height: 16),
         const InfoBanner(
-          message: 'Vos données restent sur cet appareil. Dans cette version, '
+          message:
+              'Vos données restent sur cet appareil. Dans cette version, '
               'aucune donnée n’est envoyée à un serveur.',
           icon: Icons.shield_outlined,
         ),
@@ -132,19 +137,40 @@ class NotificationsSettingsPage extends StatelessWidget {
       title: 'Notifications',
       children: [
         const InfoBanner(
-          message: 'Les notifications nécessitent un service en ligne. Vos '
+          message:
+              'Les notifications nécessitent un service en ligne. Vos '
               'préférences sont enregistrées et seront appliquées quand il '
               'sera disponible ; aucune notification n’est émise aujourd’hui.',
         ),
         const SizedBox(height: 16),
         _group([
-          toggle(Icons.favorite_border, 'J’aime', AppSettings.keyNotifyLikes, settings.notifyLikes),
+          toggle(
+            Icons.favorite_border,
+            'J’aime',
+            AppSettings.keyNotifyLikes,
+            settings.notifyLikes,
+          ),
           const Divider(),
-          toggle(Icons.chat_bubble_outline, 'Commentaires', AppSettings.keyNotifyComments, settings.notifyComments),
+          toggle(
+            Icons.chat_bubble_outline,
+            'Commentaires',
+            AppSettings.keyNotifyComments,
+            settings.notifyComments,
+          ),
           const Divider(),
-          toggle(Icons.mail_outline, 'Messages', AppSettings.keyNotifyMessages, settings.notifyMessages),
+          toggle(
+            Icons.mail_outline,
+            'Messages',
+            AppSettings.keyNotifyMessages,
+            settings.notifyMessages,
+          ),
           const Divider(),
-          toggle(Icons.person_add_alt, 'Nouveaux abonnés', AppSettings.keyNotifyFollowers, settings.notifyFollowers),
+          toggle(
+            Icons.person_add_alt,
+            'Nouveaux abonnés',
+            AppSettings.keyNotifyFollowers,
+            settings.notifyFollowers,
+          ),
         ]),
       ],
     );
@@ -177,7 +203,8 @@ class AppearanceSettingsPage extends StatelessWidget {
             title: 'Lecture automatique',
             subtitle: 'Lance la vidéo affichée dans le fil.',
             value: app.settings.autoplayVideos,
-            onChanged: (value) => app.setSetting(AppSettings.keyAutoplayVideos, value),
+            onChanged: (value) =>
+                app.setSetting(AppSettings.keyAutoplayVideos, value),
           ),
           const Divider(),
           SettingsSwitchTile(
@@ -185,7 +212,8 @@ class AppearanceSettingsPage extends StatelessWidget {
             title: 'Vidéos muettes',
             subtitle: 'Coupe le son des vidéos par défaut.',
             value: app.settings.muteVideos,
-            onChanged: (value) => app.setSetting(AppSettings.keyMuteVideos, value),
+            onChanged: (value) =>
+                app.setSetting(AppSettings.keyMuteVideos, value),
           ),
         ]),
       ],
@@ -243,12 +271,16 @@ class _StorageSettingsPageState extends State<StorageSettingsPage> {
 
     try {
       await app.deleteAllContent();
-      messenger.showSnackBar(const SnackBar(content: Text('Publications supprimées.')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Publications supprimées.')),
+      );
       if (mounted) {
         setState(() => _stats = app.storageStats());
       }
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text('Suppression impossible : $error')));
+      messenger.showSnackBar(
+        SnackBar(content: Text('Suppression impossible : $error')),
+      );
     }
   }
 
@@ -337,12 +369,15 @@ class NetworkSettingsPage extends StatelessWidget {
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);
             final result = await app.syncNow();
-            messenger.showSnackBar(SnackBar(content: Text(describeSyncReport(result))));
+            messenger.showSnackBar(
+              SnackBar(content: Text(describeSyncReport(result))),
+            );
           },
         ),
         const SizedBox(height: 16),
         const InfoBanner(
-          message: 'Les publications créées hors ligne restent en attente dans une '
+          message:
+              'Les publications créées hors ligne restent en attente dans une '
               'file locale. Aucun serveur n’est configuré dans cette version : '
               'rien n’est envoyé.',
         ),
@@ -362,7 +397,13 @@ class AboutSettingsPage extends StatelessWidget {
       children: [
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
-          child: Center(child: KoteyoLogo(markSize: 56, wordmarkSize: 34, showTagline: true)),
+          child: Center(
+            child: KoteyoLogo(
+              markSize: 56,
+              wordmarkSize: 34,
+              showTagline: true,
+            ),
+          ),
         ),
         _group([
           const SettingsTile(
@@ -383,7 +424,8 @@ class AboutSettingsPage extends StatelessWidget {
         ]),
         const SizedBox(height: 16),
         const InfoBanner(
-          message: 'KOTEYO est un réseau social multimédia conçu pour fonctionner '
+          message:
+              'KOTEYO est un réseau social multimédia conçu pour fonctionner '
               'avec ou sans Internet : vos données sont stockées sur votre appareil.',
         ),
       ],
