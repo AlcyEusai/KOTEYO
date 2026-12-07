@@ -1,4 +1,4 @@
-﻿name: KOTEYO - Flutter CI
+name: KOTEYO - Flutter CI
 
 on:
   push:
@@ -40,3 +40,6 @@ jobs:
 
       - name: Executer les tests
         run: flutter test --reporter expanded
+
+      - name: Construire la version Web
+        run: flutter build web --release --base-href /KOTEYO/

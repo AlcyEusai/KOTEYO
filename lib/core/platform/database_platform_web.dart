@@ -1,9 +1,8 @@
-/// Le stockage SQLite sur le Web n'est pas encore branché.
-/// Solution prévue : `sqflite_common_ffi_web` (SQLite WASM + IndexedDB).
-/// Étapes détaillées dans docs/WEB.md.
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+
+/// Initialise SQLite Web avec une base persistante dans IndexedDB.
 Future<String> prepareDatabasePath(String fileName) async {
-  throw UnsupportedError(
-    'Le stockage local Web n’est pas encore configuré (voir docs/WEB.md). '
-    'Utilisez Windows, Android ou iOS.',
-  );
+  databaseFactory = databaseFactoryFfiWeb;
+  return fileName;
 }
