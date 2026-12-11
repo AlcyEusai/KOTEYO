@@ -1,0 +1,1 @@
+"""Couche de persistance du backend KOTEYO."""

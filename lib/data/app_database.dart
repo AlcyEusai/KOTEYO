@@ -18,7 +18,7 @@ class AppDatabase {
   AppDatabase.withDatabase(Database database) : _database = database;
 
   static const databaseName = 'koteyo.db';
-  static const databaseVersion = 3;
+  static const databaseVersion = 6;
 
   Database? _database;
 
@@ -42,11 +42,16 @@ class AppDatabase {
     await db.execute('PRAGMA foreign_keys = ON');
   }
 
-  /// Nouvelle installation : schéma v2 puis migration v3, pour obtenir
-  /// exactement le même schéma qu'une base migrée.
+  /// Nouvelle installation : construit le schéma v2 puis applique les migrations
+  /// successives jusqu'au schéma v6, identique à celui d'une base migrée.
+  /// Nouvelle installation : construit le schéma v2 puis applique les migrations
+  /// successives jusqu'au schéma v6, identique à celui d'une base migrée.
   static Future<void> createSchema(Database db, int version) async {
     await createSchemaV2(db);
     await migrateV2ToV3(db);
+    await migrateV3ToV4(db);
+    await migrateV4ToV5(db);
+    await migrateV5ToV6(db);
   }
 
   static Future<void> upgradeSchema(
@@ -59,6 +64,15 @@ class AppDatabase {
     }
     if (oldVersion < 3) {
       await migrateV2ToV3(db);
+    }
+    if (oldVersion < 4) {
+      await migrateV3ToV4(db);
+    }
+    if (oldVersion < 5) {
+      await migrateV4ToV5(db);
+    }
+    if (oldVersion < 6) {
+      await migrateV5ToV6(db);
     }
   }
 
@@ -241,6 +255,38 @@ class AppDatabase {
       FROM posts
       WHERE sync_status = 'pending'
     ''');
+  }
+
+  static Future<void> migrateV3ToV4(Database db) async {
+    await db.execute(
+      'CREATE INDEX idx_follows_followee ON follows(followee_id)',
+    );
+  }
+
+  static Future<void> migrateV4ToV5(Database db) async {
+    await db.execute('''
+      CREATE INDEX idx_messages_unread
+      ON messages(is_read)
+      WHERE is_read = 0
+    ''');
+
+    await db.execute(
+      'CREATE INDEX idx_communities_name '
+      'ON communities(name COLLATE NOCASE)',
+    );
+  }
+
+  static Future<void> migrateV5ToV6(Database db) async {
+    await db.execute('''
+      CREATE INDEX idx_messages_unread_conversation
+      ON messages(conversation_id)
+      WHERE is_read = 0
+    ''');
+
+    await db.execute(
+      'CREATE INDEX idx_conversations_updated '
+      'ON conversations(updated_at DESC)',
+    );
   }
 
   Database get db {

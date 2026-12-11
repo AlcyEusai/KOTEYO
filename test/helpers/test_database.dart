@@ -3,9 +3,16 @@ import 'dart:io';
 import 'package:koteyo/data/app_database.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+bool _factoryInitialized = false;
+
+/// Initialise la fabrique SQLite FFI une seule fois par processus de test.
 void initTestDatabaseFactory() {
+  if (_factoryInitialized) return;
+
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
+
+  _factoryInitialized = true;
 }
 
 /// Base en mémoire au schéma courant (v3).

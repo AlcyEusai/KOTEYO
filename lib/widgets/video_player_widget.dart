@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -23,6 +25,7 @@ class KoteyoVideoPlayer extends StatefulWidget {
     this.cover = false,
     this.lazy = false,
     this.borderRadius,
+    this.controllerFactory,
   });
 
   final String videoPath;
@@ -33,6 +36,9 @@ class KoteyoVideoPlayer extends StatefulWidget {
   final bool lazy;
   final BorderRadius? borderRadius;
 
+  /// Factory injectable pour les tests et les contrôleurs personnalisés.
+  final VideoPlayerController Function(String path)? controllerFactory;
+
   @override
   State<KoteyoVideoPlayer> createState() => _KoteyoVideoPlayerState();
 }
@@ -42,6 +48,7 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
 
   VideoPlayerController? _controller;
   bool _initializing = false;
+  int _initializationGeneration = 0;
   bool _error = false;
   bool _userStarted = false;
   bool _userPaused = false;
@@ -65,36 +72,112 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
   void _onCoordinatorChanged() {
     final current = VideoPlaybackCoordinator.instance.current.value;
     if (!identical(current, _owner)) {
-      _controller?.pause();
+      final controller = _controller;
+      if (controller != null) {
+        unawaited(_safePause(controller));
+      }
+    }
+  }
+
+  Future<void> _safeDispose(VideoPlayerController controller) async {
+    try {
+      await controller.dispose();
+    } catch (_) {
+      // Une erreur de libération ne doit pas faire échouer le widget.
+    }
+  }
+
+  Future<void> _handleControllerCommandFailure(
+    VideoPlayerController controller,
+  ) async {
+    if (!identical(_controller, controller)) return;
+
+    _controller = null;
+    _error = true;
+
+    VideoPlaybackCoordinator.instance.release(_owner);
+
+    if (mounted) {
+      setState(() {});
+    }
+
+    await _safeDispose(controller);
+  }
+
+  Future<void> _safePlay(VideoPlayerController controller) async {
+    try {
+      await controller.play();
+    } catch (_) {
+      await _handleControllerCommandFailure(controller);
+    }
+  }
+
+  Future<void> _safePause(VideoPlayerController controller) async {
+    try {
+      await controller.pause();
+    } catch (_) {
+      await _handleControllerCommandFailure(controller);
+    }
+  }
+
+  Future<void> _safeSetVolume(
+    VideoPlayerController controller,
+    double volume,
+  ) async {
+    try {
+      await controller.setVolume(volume);
+    } catch (_) {
+      await _handleControllerCommandFailure(controller);
     }
   }
 
   Future<void> _initialize() async {
     if (_initializing || _controller != null) return;
+
+    final generation = ++_initializationGeneration;
+    final path = widget.videoPath;
     _initializing = true;
 
-    final controller = const VideoService().createController(widget.videoPath);
+    VideoPlayerController? controller;
 
     try {
+      final factory = widget.controllerFactory;
+
+      controller = factory != null
+          ? factory(path)
+          : const VideoService().createController(path);
+
       await controller.initialize();
       await controller.setLooping(true);
       await controller.setVolume(widget.muted ? 0 : 1);
-    } catch (_) {
+
+      // Le chemin ou le cycle de vie a pu changer pendant l'attente.
+      if (!mounted ||
+          generation != _initializationGeneration ||
+          path != widget.videoPath) {
+        await _safeDispose(controller);
+        return;
+      }
+
+      _controller = controller;
       _initializing = false;
-      await controller.dispose();
-      if (mounted) setState(() => _error = true);
-      return;
+
+      setState(() {});
+      _applyPlayState();
+    } catch (_) {
+      if (controller != null) {
+        await _safeDispose(controller);
+      }
+
+      // Une ancienne initialisation ne doit pas modifier le nouvel état.
+      if (generation != _initializationGeneration) return;
+
+      _initializing = false;
+
+      if (mounted) {
+        setState(() => _error = true);
+      }
     }
-
-    _initializing = false;
-
-    if (!mounted) {
-      await controller.dispose();
-      return;
-    }
-
-    setState(() => _controller = controller);
-    _applyPlayState();
   }
 
   void _applyPlayState() {
@@ -103,9 +186,9 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
 
     if (_wantsPlay) {
       VideoPlaybackCoordinator.instance.claim(_owner);
-      controller.play();
+      unawaited(_safePlay(controller));
     } else {
-      controller.pause();
+      unawaited(_safePause(controller));
     }
   }
 
@@ -124,12 +207,12 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
 
     if (controller.value.isPlaying) {
       _userPaused = true;
-      controller.pause();
+      unawaited(_safePause(controller));
     } else {
       _userPaused = false;
       _userStarted = true;
       VideoPlaybackCoordinator.instance.claim(_owner);
-      controller.play();
+      unawaited(_safePlay(controller));
     }
   }
 
@@ -138,21 +221,34 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.videoPath != widget.videoPath) {
+      // Invalide toute initialisation liée à l'ancien chemin.
+      _initializationGeneration++;
+      _initializing = false;
+
       final previous = _controller;
       _controller = null;
       _error = false;
-      previous?.dispose();
-      if (_shouldLoad) _initialize();
+
+      if (previous != null) {
+        unawaited(_safeDispose(previous));
+      }
+
+      if (_shouldLoad) {
+        unawaited(_initialize());
+      }
       return;
     }
 
     if (oldWidget.muted != widget.muted) {
-      _controller?.setVolume(widget.muted ? 0 : 1);
+      final controller = _controller;
+      if (controller != null) {
+        unawaited(_safeSetVolume(controller, widget.muted ? 0 : 1));
+      }
     }
 
     if (oldWidget.active != widget.active) {
       if (widget.active && _controller == null && _shouldLoad) {
-        _initialize();
+        unawaited(_initialize());
       }
       _applyPlayState();
     }
@@ -160,12 +256,21 @@ class _KoteyoVideoPlayerState extends State<KoteyoVideoPlayer> {
 
   @override
   void dispose() {
+    // Toute initialisation encore en attente devient obsolète.
+    _initializationGeneration++;
+
     VideoPlaybackCoordinator.instance.current.removeListener(
       _onCoordinatorChanged,
     );
     VideoPlaybackCoordinator.instance.release(_owner);
-    _controller?.dispose();
+
+    final previous = _controller;
     _controller = null;
+
+    if (previous != null) {
+      unawaited(_safeDispose(previous));
+    }
+
     super.dispose();
   }
 

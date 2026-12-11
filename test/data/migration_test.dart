@@ -8,7 +8,7 @@ import '../helpers/test_database.dart';
 void main() {
   setUpAll(initTestDatabaseFactory);
 
-  test('migration v2 -> v3 conserve toutes les données existantes', () async {
+  test('migration v2 -> v5 conserve toutes les données existantes', () async {
     final dir = createTempDir();
     addTearDown(() => deleteTempDir(dir));
     final path = '${dir.path}/koteyo.db';
@@ -84,8 +84,268 @@ void main() {
     expect(await db.getVersion(), AppDatabase.databaseVersion);
   });
 
+  test('migration v3 -> v5 conserve les abonnements et leurs index', () async {
+    final dir = createTempDir();
+    addTearDown(() => deleteTempDir(dir));
+
+    final path = '${dir.path}/legacy_v3.db';
+
+    final v3 = await databaseFactory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 3,
+        onCreate: (db, version) async {
+          await AppDatabase.createSchemaV2(db);
+          await AppDatabase.migrateV2ToV3(db);
+        },
+      ),
+    );
+
+    await v3.insert('follows', {
+      'follower_id': 'user-a',
+      'followee_id': 'user-b',
+      'created_at': 1000,
+    });
+    await v3.close();
+
+    final migrated = await AppDatabase.openAt(path);
+    addTearDown(migrated.close);
+
+    expect(await migrated.getVersion(), 6);
+
+    final follows = await migrated.query('follows');
+    expect(follows, hasLength(1));
+    expect(follows.single['follower_id'], 'user-a');
+    expect(follows.single['followee_id'], 'user-b');
+    expect(follows.single['created_at'], 1000);
+
+    final index = await migrated.rawQuery(
+      "SELECT name FROM sqlite_master "
+      "WHERE type = 'index' AND name = 'idx_follows_followee'",
+    );
+    expect(index, hasLength(1));
+
+    final plan = await migrated.rawQuery(
+      'EXPLAIN QUERY PLAN '
+      'SELECT COUNT(*) FROM follows WHERE followee_id = ?',
+      ['user-b'],
+    );
+    expect(
+      plan.map((row) => row['detail'].toString()).join(' '),
+      contains('idx_follows_followee'),
+    );
+
+    final fresh = await AppDatabase.openAt('${dir.path}/fresh.db');
+    addTearDown(fresh.close);
+
+    final freshIndex = await fresh.rawQuery(
+      "SELECT name FROM sqlite_master "
+      "WHERE type = 'index' AND name = 'idx_follows_followee'",
+    );
+    expect(freshIndex, hasLength(1));
+  });
+
   test(
-    'migration v1 -> v3 ajoute les colonnes média puis le schéma v3',
+    'migration v4 -> v6 conserve les données et crée les index optimisés',
+    () async {
+      final dir = createTempDir();
+      addTearDown(() => deleteTempDir(dir));
+
+      final path = '${dir.path}/legacy_v4.db';
+
+      final v4 = await databaseFactory.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 4,
+          onCreate: (db, version) async {
+            await AppDatabase.createSchemaV2(db);
+            await AppDatabase.migrateV2ToV3(db);
+            await AppDatabase.migrateV3ToV4(db);
+          },
+        ),
+      );
+
+      await v4.insert('conversations', {
+        'id': 'conversation-v4',
+        'title': 'Conversation conservée',
+        'is_group': 0,
+        'created_at': 1000,
+        'updated_at': 2000,
+      });
+
+      await v4.insert('messages', {
+        'id': 'message-v4',
+        'conversation_id': 'conversation-v4',
+        'sender_id': 'user-a',
+        'text': 'Message non lu conservé',
+        'created_at': 1500,
+        'sync_status': 'synced',
+        'is_read': 0,
+      });
+
+      await v4.insert('communities', {
+        'id': 'community-v4',
+        'name': 'Communauté conservée',
+        'description': 'Description conservée',
+        'created_at': 1200,
+        'is_joined': 1,
+      });
+
+      await v4.close();
+
+      final migrated = await AppDatabase.openAt(path);
+      addTearDown(migrated.close);
+
+      expect(await migrated.getVersion(), 6);
+
+      final messages = await migrated.query('messages');
+      expect(messages, hasLength(1));
+      expect(messages.single['text'], 'Message non lu conservé');
+      expect(messages.single['is_read'], 0);
+
+      final communities = await migrated.query('communities');
+      expect(communities, hasLength(1));
+      expect(communities.single['name'], 'Communauté conservée');
+
+      final indexNames = (await migrated.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'index'",
+      )).map((row) => row['name']).toSet();
+
+      expect(indexNames, contains('idx_follows_followee'));
+      expect(indexNames, contains('idx_messages_unread'));
+      expect(indexNames, contains('idx_communities_name'));
+      expect(indexNames, contains('idx_messages_unread_conversation'));
+      expect(indexNames, contains('idx_conversations_updated'));
+
+      final unreadPlan = await migrated.rawQuery(
+        'EXPLAIN QUERY PLAN '
+        'SELECT COUNT(*) FROM messages WHERE is_read = 0',
+      );
+      expect(
+        unreadPlan.map((row) => row['detail'].toString()).join(' '),
+        contains('idx_messages_unread'),
+      );
+
+      final communitiesPlan = await migrated.rawQuery(
+        'EXPLAIN QUERY PLAN '
+        'SELECT * FROM communities ORDER BY name COLLATE NOCASE ASC',
+      );
+      expect(
+        communitiesPlan.map((row) => row['detail'].toString()).join(' '),
+        contains('idx_communities_name'),
+      );
+
+      final conversationUnreadPlan = await migrated.rawQuery(
+        'EXPLAIN QUERY PLAN '
+        'SELECT COUNT(*) FROM messages '
+        'WHERE conversation_id = ? AND is_read = 0',
+        ['conversation-v4'],
+      );
+      expect(
+        conversationUnreadPlan.map((row) => row['detail'].toString()).join(' '),
+        contains('idx_messages_unread_conversation'),
+      );
+
+      final conversationSortPlan = await migrated.rawQuery(
+        'EXPLAIN QUERY PLAN '
+        'SELECT * FROM conversations ORDER BY updated_at DESC',
+      );
+      expect(
+        conversationSortPlan.map((row) => row['detail'].toString()).join(' '),
+        contains('idx_conversations_updated'),
+      );
+      final fresh = await AppDatabase.openAt('${dir.path}/fresh.db');
+      addTearDown(fresh.close);
+
+      final freshIndexes = (await fresh.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'index'",
+      )).map((row) => row['name']).toSet();
+
+      expect(freshIndexes, contains('idx_follows_followee'));
+      expect(freshIndexes, contains('idx_messages_unread'));
+      expect(freshIndexes, contains('idx_communities_name'));
+      expect(freshIndexes, contains('idx_messages_unread_conversation'));
+      expect(freshIndexes, contains('idx_conversations_updated'));
+    },
+  );
+  test('migration v5 -> v6 ajoute les index de conversations', () async {
+    final dir = createTempDir();
+    addTearDown(() => deleteTempDir(dir));
+    final path = '${dir.path}/legacy_v5.db';
+
+    final v5 = await databaseFactory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 5,
+        onCreate: (db, version) async {
+          await AppDatabase.createSchemaV2(db);
+          await AppDatabase.migrateV2ToV3(db);
+          await AppDatabase.migrateV3ToV4(db);
+          await AppDatabase.migrateV4ToV5(db);
+        },
+      ),
+    );
+
+    await v5.insert('conversations', {
+      'id': 'conversation-v5',
+      'title': 'Conversation v5',
+      'is_group': 0,
+      'created_at': 1000,
+      'updated_at': 2000,
+    });
+
+    await v5.insert('messages', {
+      'id': 'message-v5',
+      'conversation_id': 'conversation-v5',
+      'sender_id': 'user-a',
+      'text': 'Message non lu',
+      'created_at': 1500,
+      'sync_status': 'synced',
+      'is_read': 0,
+    });
+
+    await v5.close();
+
+    final migrated = await AppDatabase.openAt(path);
+    addTearDown(migrated.close);
+
+    expect(await migrated.getVersion(), 6);
+
+    final messages = await migrated.query('messages');
+    expect(messages, hasLength(1));
+    expect(messages.single['text'], 'Message non lu');
+
+    final indexes = (await migrated.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'index'",
+    )).map((row) => row['name']).toSet();
+
+    expect(indexes, contains('idx_messages_unread'));
+    expect(indexes, contains('idx_messages_unread_conversation'));
+    expect(indexes, contains('idx_conversations_updated'));
+
+    final unreadPlan = await migrated.rawQuery(
+      'EXPLAIN QUERY PLAN '
+      'SELECT COUNT(*) FROM messages '
+      'WHERE conversation_id = ? AND is_read = 0',
+      ['conversation-v5'],
+    );
+    expect(
+      unreadPlan.map((row) => row['detail'].toString()).join(' '),
+      contains('idx_messages_unread_conversation'),
+    );
+
+    final sortPlan = await migrated.rawQuery(
+      'EXPLAIN QUERY PLAN '
+      'SELECT * FROM conversations ORDER BY updated_at DESC',
+    );
+    expect(
+      sortPlan.map((row) => row['detail'].toString()).join(' '),
+      contains('idx_conversations_updated'),
+    );
+  });
+
+  test(
+    'migration v1 -> v6 ajoute les colonnes média puis le schéma courant',
     () async {
       final dir = createTempDir();
       addTearDown(() => deleteTempDir(dir));
@@ -172,5 +432,158 @@ void main() {
       }),
       throwsA(isA<DatabaseException>()),
     );
+  });
+
+  test('foreign_key_check ne détecte aucune violation', () async {
+    final database = await openMemoryDatabase();
+    addTearDown(database.close);
+
+    final violations = await database.db.rawQuery('PRAGMA foreign_key_check');
+
+    expect(violations, isEmpty);
+  });
+  group('cascades SQLite', () {
+    test('supprimer un post supprime ses likes', () async {
+      final database = await openMemoryDatabase();
+      addTearDown(database.close);
+
+      await database.db.insert('posts', {
+        'id': 'cascade-like',
+        'author_id': 'u1',
+        'author_name': 'User',
+        'text': 'Post test',
+        'created_at': 1,
+      });
+      await database.db.insert('post_likes', {
+        'post_id': 'cascade-like',
+        'user_id': 'u2',
+        'created_at': 2,
+      });
+
+      expect(
+        await database.db.delete(
+          'posts',
+          where: 'id = ?',
+          whereArgs: ['cascade-like'],
+        ),
+        1,
+      );
+      expect(await database.db.query('post_likes'), isEmpty);
+    });
+
+    test('supprimer un post supprime ses favoris', () async {
+      final database = await openMemoryDatabase();
+      addTearDown(database.close);
+
+      await database.db.insert('posts', {
+        'id': 'cascade-favorite',
+        'author_id': 'u1',
+        'author_name': 'User',
+        'text': 'Post test',
+        'created_at': 1,
+      });
+      await database.db.insert('post_favorites', {
+        'post_id': 'cascade-favorite',
+        'user_id': 'u2',
+        'created_at': 2,
+      });
+
+      expect(
+        await database.db.delete(
+          'posts',
+          where: 'id = ?',
+          whereArgs: ['cascade-favorite'],
+        ),
+        1,
+      );
+      expect(await database.db.query('post_favorites'), isEmpty);
+    });
+
+    test('supprimer un post supprime ses commentaires', () async {
+      final database = await openMemoryDatabase();
+      addTearDown(database.close);
+
+      await database.db.insert('posts', {
+        'id': 'cascade-comment',
+        'author_id': 'u1',
+        'author_name': 'User',
+        'text': 'Post test',
+        'created_at': 1,
+      });
+      await database.db.insert('comments', {
+        'id': 'comment-1',
+        'post_id': 'cascade-comment',
+        'author_id': 'u2',
+        'author_name': 'Other',
+        'text': 'Commentaire test',
+        'created_at': 2,
+      });
+
+      expect(
+        await database.db.delete(
+          'posts',
+          where: 'id = ?',
+          whereArgs: ['cascade-comment'],
+        ),
+        1,
+      );
+      expect(await database.db.query('comments'), isEmpty);
+    });
+
+    test('supprimer une conversation supprime ses messages', () async {
+      final database = await openMemoryDatabase();
+      addTearDown(database.close);
+
+      await database.db.insert('conversations', {
+        'id': 'conversation-cascade',
+        'title': 'Test',
+        'is_group': 0,
+        'created_at': 1,
+        'updated_at': 1,
+      });
+      await database.db.insert('messages', {
+        'id': 'message-cascade',
+        'conversation_id': 'conversation-cascade',
+        'sender_id': 'u1',
+        'text': 'Message test',
+        'created_at': 2,
+      });
+
+      expect(
+        await database.db.delete(
+          'conversations',
+          where: 'id = ?',
+          whereArgs: ['conversation-cascade'],
+        ),
+        1,
+      );
+      expect(await database.db.query('messages'), isEmpty);
+    });
+
+    test('supprimer une communauté supprime ses membres', () async {
+      final database = await openMemoryDatabase();
+      addTearDown(database.close);
+
+      await database.db.insert('communities', {
+        'id': 'community-cascade',
+        'name': 'Test',
+        'created_at': 1,
+      });
+      await database.db.insert('community_members', {
+        'community_id': 'community-cascade',
+        'user_id': 'u1',
+        'joined_at': 2,
+      });
+
+      expect(
+        await database.db.delete(
+          'communities',
+          where: 'id = ?',
+          whereArgs: ['community-cascade'],
+        ),
+        1,
+      );
+      expect(await database.db.query('community_members'), isEmpty);
+    });
   });
 }
